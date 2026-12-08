@@ -1,0 +1,3396 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Vocacional CHASIDE | Sistema Institucional de Orientación</title>
+
+  <!-- Logotipo Institucional en las Pestañas del Navegador (Favicon y Accesos Directos) -->
+  <link id="dynamic-favicon" rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1ao9olFJOvSPvgmeyLJhkD1P0Pmq_R3T2" />
+  <link id="dynamic-shortcut-icon" rel="shortcut icon" href="https://lh3.googleusercontent.com/d/1ao9olFJOvSPvgmeyLJhkD1P0Pmq_R3T2" />
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1ao9olFJOvSPvgmeyLJhkD1P0Pmq_R3T2" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Playfair Display (para Constancias Oficiales) y JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- html2pdf.js para descarga directa de Constancias en Hoja Membretada PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Playfair Display"', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            azul: {
+              50: '#F0F5FA',
+              100: '#E1EBF5',
+              200: '#C3D7EB',
+              300: '#94B8DB',
+              400: '#5C92C7',
+              500: '#336FA8',
+              600: '#235488',
+              700: '#1A406B',
+              800: '#122E52',
+              900: '#0B1E3B',
+              950: '#061226',
+            },
+            dorado: {
+              50: '#FCF9EE',
+              100: '#F7EED2',
+              200: '#EEDBA3',
+              300: '#E3C26C',
+              400: '#D8A73E',
+              500: '#C59B27',
+              600: '#A8791B',
+              700: '#865B18',
+              800: '#6F491A',
+              900: '#5D3D1B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       ESTILOS PREMIUM Y SISTEMA DE ANIMACIÓN CONTINUA (AZUL OSCURO INSTITUCIONAL)
+       ========================================================================== */
+    :root {
+      --azul-primary: #0B1E3B;
+      --azul-light: #1A406B;
+      --dorado-primary: #C59B27;
+      --dorado-light: #E3C26C;
+    }
+
+    body {
+      background-color: #F6F8FB;
+      color: #1E293B;
+      overflow-x: hidden;
+    }
+
+    /* Fondo dinámico tipo Aurora Institucional con movimiento continuo */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+      background: radial-gradient(circle at 15% 15%, rgba(11, 30, 59, 0.08) 0%, transparent 48%),
+                  radial-gradient(circle at 85% 20%, rgba(26, 64, 107, 0.08) 0%, transparent 45%),
+                  radial-gradient(circle at 50% 85%, rgba(197, 155, 39, 0.06) 0%, transparent 50%),
+                  #F6F8FB;
+    }
+
+    .aurora-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(80px);
+      opacity: 0.48;
+      animation: floatOrb 22s infinite ease-in-out alternate;
+    }
+
+    .aurora-orb-1 {
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(11, 30, 59, 0.24), rgba(26, 64, 107, 0.05));
+      top: -120px;
+      left: -100px;
+      animation-duration: 24s;
+    }
+
+    .aurora-orb-2 {
+      width: 440px;
+      height: 440px;
+      background: radial-gradient(circle, rgba(26, 64, 107, 0.22), rgba(197, 155, 39, 0.08));
+      top: 25%;
+      right: -120px;
+      animation-duration: 28s;
+      animation-delay: -6s;
+    }
+
+    .aurora-orb-3 {
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, rgba(11, 30, 59, 0.16), rgba(51, 111, 168, 0.08));
+      bottom: -160px;
+      left: 25%;
+      animation-duration: 30s;
+      animation-delay: -12s;
+    }
+
+    /* Cuadrícula sutil animada */
+    .bg-grid-pattern {
+      background-size: 44px 44px;
+      background-image: 
+        linear-gradient(to right, rgba(11, 30, 59, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(11, 30, 59, 0.035) 1px, transparent 1px);
+      animation: panGrid 40s linear infinite;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+      33% { transform: translate(45px, 35px) scale(1.08) rotate(8deg); }
+      66% { transform: translate(-30px, 60px) scale(0.95) rotate(-6deg); }
+      100% { transform: translate(25px, -25px) scale(1.04) rotate(4deg); }
+    }
+
+    @keyframes panGrid {
+      0% { background-position: 0 0; }
+      100% { background-position: 44px 44px; }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(200%); }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.94);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .animate-float {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+
+    .animate-fade-up {
+      animation: fadeInUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .animate-scale-in {
+      animation: scaleIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 20px 50px -12px rgba(11, 30, 59, 0.10), 0 4px 16px -4px rgba(15, 23, 42, 0.04);
+    }
+
+    .glass-card-hover {
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .glass-card-hover:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 28px 60px -12px rgba(11, 30, 59, 0.18), 0 0 0 1px rgba(26, 64, 107, 0.35);
+    }
+
+    .btn-shimmer {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-shimmer::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+      transform: translateX(-100%);
+      animation: shimmerSweep 3.5s infinite;
+    }
+
+    /* Partículas flotantes decorativas */
+    .particle-dot {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: floatSlow 6s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #EDF2F7;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #0B1E3B;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #1A406B;
+    }
+
+    /* Estilos de Impresión para Hoja Membretada */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #certificate-print-wrapper, #certificate-print-wrapper * {
+        visibility: visible;
+      }
+      #certificate-print-wrapper {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        background: white !important;
+        box-shadow: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-azul-900 selection:text-white">
+
+  <!-- FONDO ANIMADO CONTINUO -->
+  <div class="aurora-bg bg-grid-pattern">
+    <div class="aurora-orb aurora-orb-1"></div>
+    <div class="aurora-orb aurora-orb-2"></div>
+    <div class="aurora-orb aurora-orb-3"></div>
+  </div>
+
+  <!-- CONTENEDOR DE NOTIFICACIONES TOAST (Reemplazo elegante de alert) -->
+  <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- BARRA DE NAVEGACIÓN INSTITUCIONAL -->
+  <header class="sticky top-0 z-40 border-b-2 border-azul-900/15 bg-white/92 backdrop-blur-xl shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-24 sm:h-28">
+        <!-- Logo e Identidad Institucional (Sin recuadro y de mayor tamaño) -->
+        <button onclick="navigateTo('home')" class="flex items-center gap-4 text-left group focus:outline-none">
+          <div class="relative flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-300">
+            <img id="nav-logo-img"
+                 src="https://lh3.googleusercontent.com/d/1ao9olFJOvSPvgmeyLJhkD1P0Pmq_R3T2"
+                 alt="Escudo Institucional"
+                 class="h-16 sm:h-20 w-auto max-w-[140px] object-contain drop-shadow-sm"
+                 onerror="handleLogoError(this, 'nav-logo-fallback')" />
+            <!-- Fallback Escudo Institucional SVG en Azul Oscuro sin recuadro -->
+            <div id="nav-logo-fallback" class="hidden flex items-center justify-center text-azul-900">
+              <svg viewBox="0 0 64 64" class="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-sm" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M32 4L8 14V30C8 46.5 18.2 58.6 32 62C45.8 58.6 56 46.5 56 30V14L32 4Z" fill="#0B1E3B" stroke="#C59B27" stroke-width="3"/>
+                <path d="M32 11L14 18.5V30C14 42.5 21.7 51.8 32 54.8C42.3 51.8 50 42.5 50 30V18.5L32 11Z" stroke="#E1EBF5" stroke-width="1.2" stroke-dasharray="2 2"/>
+                <path d="M22 27L32 21L42 27L32 33L22 27Z" fill="#D8A73E"/>
+                <path d="M25 31V39C25 39 28.5 42 32 42C35.5 42 39 39 39 39V31" stroke="#E1EBF5" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-widest text-azul-700">Orientación Vocacional</span>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-azul-900 text-white">CHASIDE</span>
+            </div>
+            <h1 class="text-base sm:text-lg font-extrabold text-azul-950 tracking-tight leading-tight">
+              Sistema de Clasificación y Éxito Académico
+            </h1>
+          </div>
+        </button>
+
+        <!-- Pestañas de Navegación -->
+        <nav class="flex items-center gap-2 sm:gap-3">
+          <!-- Indicador en Tiempo Real de Estado de Conexión a la Nube -->
+          <div id="global-cloud-status"
+               title="Estado de sincronización con la base de datos en la nube (Firebase)"
+               class="px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-bold flex items-center gap-2 shadow-sm transition-all">
+            <span class="relative flex h-2.5 w-2.5 shrink-0">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
+            </span>
+            <span class="hidden lg:inline">Sincronizando nube...</span>
+          </div>
+
+          <button id="tab-home" onclick="navigateTo('home')"
+                  class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-azul-900 text-white shadow-md shadow-azul-900/25">
+            <i class="fa-solid fa-compass"></i>
+            <span class="hidden md:inline">Portal Alumno</span>
+          </button>
+
+          <button id="tab-lookup" onclick="navigateTo('lookup')"
+                  class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 text-slate-700 hover:bg-azul-50 hover:text-azul-900">
+            <i class="fa-solid fa-file-shield"></i>
+            <span class="hidden sm:inline">Consultar Folio</span>
+          </button>
+
+          <button id="tab-admin" onclick="navigateTo('admin')"
+                  class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 border border-azul-900/20 bg-azul-50 text-azul-950 hover:bg-azul-100">
+            <i class="fa-solid fa-user-tie text-azul-800"></i>
+            <span>Administrador</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL DINÁMICO -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+    <!-- ======================================================================
+         VISTA 1: PORTAL INICIAL DEL ALUMNO (HERO + ÁREAS DE CAPACITACIÓN)
+         ====================================================================== -->
+    <section id="view-home" class="space-y-14 animate-fade-up">
+      <!-- Hero Principal -->
+      <div class="relative rounded-3xl glass-card p-6 sm:p-10 lg:p-14 overflow-hidden">
+        <!-- Elementos decorativos animados -->
+        <div class="particle-dot w-3 h-3 bg-azul-600/40 top-10 right-16" style="animation-delay: 0.5s;"></div>
+        <div class="particle-dot w-2 h-2 bg-azul-800/40 bottom-12 right-1/3" style="animation-delay: 1.5s;"></div>
+        <div class="particle-dot w-4 h-4 bg-dorado-500/35 top-1/2 left-10" style="animation-delay: 2.2s;"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-azul-900/10 border border-azul-900/20 text-azul-900 text-xs font-bold tracking-wide uppercase">
+              <span class="w-2 h-2 rounded-full bg-azul-700 animate-ping"></span>
+              Evaluación Psicométrica Oficial • Ciclo Escolar Vigente
+            </div>
+
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-azul-950 leading-[1.15] tracking-tight">
+              Descubre el área donde alcanzarás tu <span class="text-transparent bg-clip-text bg-gradient-to-r from-azul-950 via-azul-700 to-azul-500">mayor tasa de éxito</span>
+            </h2>
+
+            <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+              Bienvenido al portal institucional de evaluación <strong>CHASIDE</strong>. Analizamos tus intereses reales y aptitudes naturales para proyectar tu compatibilidad vocacional entre nuestras <strong>7 áreas de especialización</strong> y generar tu constancia oficial membretada.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
+              <button onclick="startNewEvaluation()"
+                      class="btn-shimmer px-7 py-4 rounded-2xl bg-gradient-to-r from-azul-950 via-azul-900 to-azul-800 hover:from-azul-900 hover:to-azul-700 text-white font-bold text-base shadow-xl shadow-azul-900/30 flex items-center justify-center gap-3 transition-all transform hover:scale-[1.02]">
+                <i class="fa-solid fa-play text-dorado-300"></i>
+                <span>Iniciar Prueba CHASIDE</span>
+              </button>
+
+              <button onclick="navigateTo('lookup')"
+                      class="px-7 py-4 rounded-2xl bg-white hover:bg-azul-50 text-azul-950 font-bold text-base border-2 border-azul-900/20 hover:border-azul-800 flex items-center justify-center gap-3 transition-all">
+                <i class="fa-solid fa-magnifying-glass text-azul-800"></i>
+                <span>Recuperar Constancia con Folio</span>
+              </button>
+            </div>
+
+            <!-- Indicadores de confianza -->
+            <div class="grid grid-cols-3 gap-4 pt-4 border-t border-slate-200/70">
+              <div>
+                <p class="text-2xl font-extrabold text-azul-900">98</p>
+                <p class="text-xs font-medium text-slate-500">Reactivos Psicométricos</p>
+              </div>
+              <div>
+                <p class="text-2xl font-extrabold text-azul-700">7 Áreas</p>
+                <p class="text-xs font-medium text-slate-500">De Capacitación Especializada</p>
+              </div>
+              <div>
+                <p class="text-2xl font-extrabold text-azul-900">Folio Único</p>
+                <p class="text-xs font-medium text-slate-500">Descarga Membretada PDF</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tarjeta Visual Institucional Flotante -->
+          <div class="lg:col-span-5">
+            <div class="relative mx-auto max-w-md animate-float">
+              <div class="absolute -inset-2 rounded-3xl bg-gradient-to-tr from-azul-900/25 via-azul-600/20 to-dorado-500/20 blur-xl"></div>
+              <div class="relative rounded-3xl bg-gradient-to-br from-azul-950 via-azul-900 to-azul-800 p-7 text-white shadow-2xl border border-azul-400/30">
+                <div class="flex items-center justify-between border-b border-white/15 pb-5">
+                  <div class="flex items-center gap-4">
+                    <div class="flex items-center justify-center shrink-0">
+                      <img src="https://lh3.googleusercontent.com/d/1ao9olFJOvSPvgmeyLJhkD1P0Pmq_R3T2"
+                           alt="Logo Institucional"
+                           class="h-20 sm:h-24 w-auto max-w-[120px] object-contain drop-shadow-md"
+                           onerror="handleLogoError(this, 'hero-logo-fallback')" />
+                      <div id="hero-logo-fallback" class="hidden text-dorado-300">
+                        <i class="fa-solid fa-building-columns text-4xl"></i>
+                      </div>
+                    </div>
+                    <div>
+                      <span class="text-[11px] uppercase tracking-widest text-dorado-300 font-bold">Documento Oficial</span>
+                      <h3 class="font-serif text-lg font-bold leading-snug">Hoja de Evaluación</h3>
+                    </div>
+                  </div>
+                  <span class="px-3 py-1 rounded-full bg-white/10 border border-dorado-400/40 text-dorado-200 font-mono text-xs font-bold">
+                    CH-26-XXXX
+                  </span>
+                </div>
+
+                <div class="py-5 space-y-3.5">
+                  <div class="flex items-center justify-between text-xs text-azul-100">
+                    <span>Análisis de Intereses (70 ítems)</span>
+                    <span class="text-dorado-300 font-bold">100% Precisión</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                    <div class="w-4/5 h-full rounded-full bg-gradient-to-r from-azul-300 to-dorado-300"></div>
+                  </div>
+
+                  <div class="flex items-center justify-between text-xs text-azul-100 pt-1">
+                    <span>Análisis de Aptitudes (28 ítems)</span>
+                    <span class="text-dorado-300 font-bold">Índice Predictivo</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                    <div class="w-11/12 h-full rounded-full bg-gradient-to-r from-azul-300 to-dorado-300"></div>
+                  </div>
+
+                  <div class="mt-4 p-3.5 rounded-2xl bg-white/10 border border-white/15 text-xs text-azul-50 space-y-1">
+                    <div class="font-bold text-dorado-300 flex items-center gap-2">
+                      <i class="fa-solid fa-wand-magic-sparkles"></i>
+                      Clasificación Inteligente de Éxito
+                    </div>
+                    <p class="text-azul-100/90 leading-relaxed">
+                      Integra tus puntajes CHASIDE junto con tu orden jerárquico de 3 preferencias para determinar tu perfil óptimo.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Catálogo de las 7 Áreas de Capacitación Institucional -->
+      <div class="space-y-6">
+        <div class="text-center max-w-3xl mx-auto space-y-2">
+          <span class="text-xs font-extrabold uppercase tracking-widest text-azul-700">Oferta Académica y Capacitación</span>
+          <h3 class="text-2xl sm:text-3xl font-extrabold text-azul-950">Las 7 Áreas de Especialización Evaluadas</h3>
+          <p class="text-sm sm:text-base text-slate-600">
+            Durante la evaluación ordenarás jerárquicamente tus 3 opciones favoritas y el sistema calculará tu tasa de éxito en cada una.
+          </p>
+        </div>
+
+        <div id="areas-showcase-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- Renderizado dinámicamente desde JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VISTA 2: FLUJO DE EVALUACIÓN DEL ALUMNO (PASO 1, 2, 3 Y 4)
+         ====================================================================== -->
+    <section id="view-test" class="hidden space-y-8 animate-fade-up">
+      <!-- Indicador de Pasos Superior -->
+      <div class="glass-card rounded-2xl p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <button onclick="navigateTo('home')" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-azul-100 text-slate-700 hover:text-azul-900 flex items-center justify-center transition-colors" title="Volver al inicio">
+              <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-azul-700">Proceso de Evaluación CHASIDE</span>
+              <h2 id="test-step-title" class="text-lg sm:text-xl font-extrabold text-azul-950">Paso 1: Registro de Identificación del Alumno</h2>
+            </div>
+          </div>
+
+          <!-- Stepper Pills -->
+          <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+            <div id="step-pill-1" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-azul-900 text-white flex items-center gap-1.5">
+              <span>1.</span><span>Datos</span>
+            </div>
+            <div class="h-0.5 w-4 bg-slate-300"></div>
+            <div id="step-pill-2" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 text-slate-600 flex items-center gap-1.5">
+              <span>2.</span><span>Jerarquía</span>
+            </div>
+            <div class="h-0.5 w-4 bg-slate-300"></div>
+            <div id="step-pill-3" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 text-slate-600 flex items-center gap-1.5">
+              <span>3.</span><span>Test (98)</span>
+            </div>
+            <div class="h-0.5 w-4 bg-slate-300"></div>
+            <div id="step-pill-4" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 text-slate-600 flex items-center gap-1.5">
+              <span>4.</span><span>Resultados</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PASO 1: FORMULARIO DE DATOS DEL ALUMNO -->
+      <div id="test-step-1" class="max-w-2xl mx-auto glass-card rounded-3xl p-6 sm:p-10 space-y-6 animate-scale-in">
+        <div class="flex items-center gap-4 border-b border-slate-200/80 pb-5">
+          <div class="w-12 h-12 rounded-2xl bg-azul-900 text-dorado-300 flex items-center justify-center text-xl shadow-md">
+            <i class="fa-solid fa-id-card"></i>
+          </div>
+          <div>
+            <h3 class="text-xl font-extrabold text-azul-950">Datos Académicos del Estudiante</h3>
+            <p class="text-sm text-slate-600">Al registrarte se te asignará un <strong>Folio Único</strong> fácil de recordar para descargar tus resultados.</p>
+          </div>
+        </div>
+
+        <form id="student-info-form" onsubmit="handleStep1Submit(event)" class="space-y-5">
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">Nombre Completo del Alumno *</label>
+            <div class="relative">
+              <i class="fa-solid fa-user absolute left-4 top-1/2 -translate-y-1/2 text-azul-800/60"></i>
+              <input type="text" id="input-student-name" required placeholder="EJ. SOFÍA VALENTINA MARTÍNEZ RAMÍREZ"
+                     oninput="this.value = this.value.toUpperCase()"
+                     class="w-full pl-11 pr-4 py-3.5 rounded-xl border border-slate-300 focus:border-azul-900 focus:ring-2 focus:ring-azul-900/20 bg-white text-slate-900 font-medium uppercase outline-none transition-all" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1.5">Grado / Semestre y Grupo Actual *</label>
+              <div class="relative">
+                <i class="fa-solid fa-users-rectangle absolute left-4 top-1/2 -translate-y-1/2 text-azul-800/60"></i>
+                <input type="text" id="input-student-grade" required placeholder="EJ. 2° SEMESTRE - GRUPO B"
+                       oninput="this.value = this.value.toUpperCase()"
+                       class="w-full pl-11 pr-4 py-3.5 rounded-xl border border-slate-300 focus:border-azul-900 focus:ring-2 focus:ring-azul-900/20 bg-white text-slate-900 font-medium uppercase outline-none transition-all" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1.5">Correo Electrónico Institucional *</label>
+              <div class="relative">
+                <i class="fa-solid fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-azul-800/60"></i>
+                <input type="email" id="input-student-email" required placeholder="alumno@institucion.edu.mx"
+                       oninput="this.value = this.value.toLowerCase()"
+                       class="w-full pl-11 pr-4 py-3.5 rounded-xl border border-slate-300 focus:border-azul-900 focus:ring-2 focus:ring-azul-900/20 bg-white text-slate-900 font-medium lowercase outline-none transition-all" />
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-azul-50 border border-azul-200 flex items-start gap-3">
+            <i class="fa-solid fa-shield-halved text-azul-800 mt-0.5"></i>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              <strong>Nota Importante:</strong> Asegúrate de escribir correctamente tu nombre y correo institucional, ya que aparecerán impresos en tu hoja de evaluación oficial membretada.
+            </p>
+          </div>
+
+          <div class="pt-2 flex justify-end">
+            <button type="submit"
+                    class="btn-shimmer w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-azul-950 via-azul-900 to-azul-800 hover:from-azul-900 hover:to-azul-700 text-white font-bold shadow-lg shadow-azul-900/25 flex items-center justify-center gap-3 transition-all">
+              <span>Continuar a Selección Jerárquica</span>
+              <i class="fa-solid fa-arrow-right text-dorado-300"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- PASO 2: ÍTEM ESPECIAL DE JERARQUÍA DE INTERÉS (TOP 3 OPCIONES) -->
+      <div id="test-step-2" class="hidden max-w-4xl mx-auto glass-card rounded-3xl p-6 sm:p-10 space-y-6 animate-scale-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 pb-5">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-azul-900 text-dorado-300 flex items-center justify-center text-xl shadow-md">
+              <i class="fa-solid fa-ranking-star"></i>
+            </div>
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-azul-700">Ítem Especial de Priorización Vocacional</span>
+              <h3 class="text-xl font-extrabold text-azul-950">Selecciona tus 3 Áreas de Interés en Orden Jerárquico</h3>
+            </div>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-azul-900/10 border border-azul-900/20 text-xs font-mono font-bold text-azul-900">
+            Folio Asignado: <span id="badge-step2-folio" class="text-azul-950 underline">---</span>
+          </div>
+        </div>
+
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Haz clic en las tarjetas de abajo para elegir <strong>exactamente 3 áreas</strong> en estricto orden de preferencia (<strong>1° Primera Opción</strong>, <strong>2° Segunda Opción</strong>, <strong>3° Tercera Opción</strong>). Puedes modificar tu orden antes de continuar.
+        </p>
+
+        <!-- Panel visual de las 3 selecciones jerárquicas -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-2xl bg-gradient-to-r from-azul-950 to-azul-900 text-white shadow-inner">
+          <div id="rank-slot-0" class="p-3.5 rounded-xl bg-white/10 border border-dorado-400/50 flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-dorado-300">1° Opción (Prioridad Alta)</span>
+              <p id="rank-label-0" class="text-sm font-bold text-white/70 mt-0.5">Selecciona de la lista...</p>
+            </div>
+            <span class="w-7 h-7 rounded-lg bg-dorado-500 text-azul-950 font-extrabold text-sm flex items-center justify-center">1°</span>
+          </div>
+
+          <div id="rank-slot-1" class="p-3.5 rounded-xl bg-white/10 border border-white/20 flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-azul-200">2° Opción (Prioridad Media)</span>
+              <p id="rank-label-1" class="text-sm font-bold text-white/70 mt-0.5">Selecciona de la lista...</p>
+            </div>
+            <span class="w-7 h-7 rounded-lg bg-white/20 text-white font-extrabold text-sm flex items-center justify-center">2°</span>
+          </div>
+
+          <div id="rank-slot-2" class="p-3.5 rounded-xl bg-white/10 border border-white/20 flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-azul-200">3° Opción (Alternativa)</span>
+              <p id="rank-label-2" class="text-sm font-bold text-white/70 mt-0.5">Selecciona de la lista...</p>
+            </div>
+            <span class="w-7 h-7 rounded-lg bg-white/20 text-white font-extrabold text-sm flex items-center justify-center">3°</span>
+          </div>
+        </div>
+
+        <!-- Lista interactiva de las 7 áreas -->
+        <div id="hierarchical-areas-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- Generado por JS -->
+        </div>
+
+        <div class="pt-4 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <button type="button" onclick="goToTestStep(1)"
+                  class="w-full sm:w-auto px-6 py-3.5 rounded-xl border border-slate-300 text-slate-700 font-bold hover:bg-slate-100 transition-colors flex items-center justify-center gap-2">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Corregir Datos</span>
+          </button>
+
+          <div class="flex items-center gap-3 w-full sm:w-auto">
+            <button type="button" onclick="clearHierarchySelection()"
+                    class="px-5 py-3.5 rounded-xl text-sm font-bold text-azul-800 hover:bg-azul-50 transition-colors">
+              Reiniciar Selección
+            </button>
+
+            <button type="button" onclick="handleStep2Submit()"
+                    class="btn-shimmer flex-grow sm:flex-grow-0 px-8 py-3.5 rounded-2xl bg-gradient-to-r from-azul-950 via-azul-900 to-azul-800 hover:from-azul-900 hover:to-azul-700 text-white font-bold shadow-lg shadow-azul-900/25 flex items-center justify-center gap-3 transition-all">
+              <span>Comenzar Cuestionario CHASIDE</span>
+              <i class="fa-solid fa-arrow-right text-dorado-300"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PASO 3: CUESTIONARIO CHASIDE DE 98 ÍTEMS -->
+      <div id="test-step-3" class="hidden max-w-4xl mx-auto space-y-6 animate-scale-in">
+        <!-- Barra de Progreso Sticky -->
+        <div class="sticky top-24 sm:top-28 z-30 glass-card rounded-2xl p-4 shadow-lg border border-azul-900/15">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-2.5">
+            <div class="flex items-center gap-3">
+              <span class="px-3 py-1 rounded-lg bg-azul-900 text-white text-xs font-bold">
+                Bloque <span id="current-block-num">1</span> de 7
+              </span>
+              <span class="text-xs sm:text-sm font-bold text-slate-700">
+                Respondidas: <span id="answered-count" class="text-azul-900 font-extrabold">0</span> / 98 preguntas
+              </span>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="autoFillDemoAnswers()"
+                      class="px-3 py-1.5 rounded-lg bg-azul-100 hover:bg-azul-200 text-azul-950 text-xs font-bold border border-azul-300 transition-colors"
+                      title="Llena rápidamente el bloque o cuestionario para demostración">
+                <i class="fa-solid fa-bolt text-azul-700 mr-1"></i> Autocompletar Demo
+              </button>
+              <span id="progress-percentage" class="text-sm font-extrabold text-azul-900 font-mono">0%</span>
+            </div>
+          </div>
+
+          <div class="w-full h-3 rounded-full bg-slate-200 overflow-hidden p-0.5">
+            <div id="test-progress-bar"
+                 class="h-full rounded-full bg-gradient-to-r from-azul-950 via-azul-700 to-dorado-500 transition-all duration-500"
+                 style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Instrucciones de honestidad -->
+        <div class="p-4 rounded-2xl bg-white/90 border-l-4 border-azul-900 shadow-sm flex items-center gap-3.5">
+          <i class="fa-solid fa-heart-circle-check text-2xl text-azul-900"></i>
+          <p class="text-xs sm:text-sm text-slate-700">
+            Responde con total <strong>honestidad</strong> marcando <strong>SÍ</strong> o <strong>NO</strong> según tu agrado o facilidad real. No existen respuestas buenas ni malas.
+          </p>
+        </div>
+
+        <!-- Contenedor de Preguntas del Bloque Actual -->
+        <div id="questions-container" class="space-y-3.5">
+          <!-- Renderizado dinámico de 14 preguntas por bloque -->
+        </div>
+
+        <!-- Navegación entre Bloques -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <button type="button" id="btn-prev-block" onclick="changeQuestionBlock(-1)"
+                  class="w-full sm:w-auto px-6 py-3.5 rounded-xl border border-slate-300 text-slate-700 font-bold hover:bg-slate-100 disabled:opacity-40 transition-all flex items-center justify-center gap-2">
+            <i class="fa-solid fa-chevron-left"></i>
+            <span>Bloque Anterior</span>
+          </button>
+
+          <div class="flex items-center gap-1.5" id="block-dots-container">
+            <!-- 7 puntos indicadores de bloque -->
+          </div>
+
+          <button type="button" id="btn-next-block" onclick="changeQuestionBlock(1)"
+                  class="btn-shimmer w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-azul-950 via-azul-900 to-azul-800 hover:from-azul-900 hover:to-azul-700 text-white font-bold shadow-lg shadow-azul-900/25 flex items-center justify-center gap-2 transition-all">
+            <span id="btn-next-block-text">Siguiente Bloque</span>
+            <i class="fa-solid fa-chevron-right text-dorado-300"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- PASO 4: PANTALLA DE FINALIZACIÓN, AGRADECIMIENTO Y DESCARGA DE HOJA MEMBRETADA -->
+      <div id="test-step-4" class="hidden max-w-4xl mx-auto space-y-8 animate-scale-in">
+        <!-- Banner de Agradecimiento por Responder de Manera Honesta -->
+        <div class="relative rounded-3xl bg-gradient-to-br from-azul-950 via-azul-900 to-azul-800 p-8 sm:p-10 text-white shadow-2xl border border-azul-400/40 overflow-hidden text-center space-y-5">
+          <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-dorado-400 to-dorado-600 text-azul-950 flex items-center justify-center text-4xl shadow-xl animate-float">
+            <i class="fa-solid fa-award"></i>
+          </div>
+
+          <div class="space-y-2 max-w-2xl mx-auto">
+            <span class="inline-block px-4 py-1 rounded-full bg-white/10 text-dorado-300 text-xs font-bold uppercase tracking-widest">
+              Evaluación Registrada Exitosamente
+            </span>
+            <h3 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              ¡Muchas gracias por responder de manera honesta!
+            </h3>
+            <p class="text-sm sm:text-base text-azul-100 leading-relaxed">
+              Tus respuestas han sido procesadas correctamente. Tu sinceridad permite identificar con precisión las áreas vocacionales donde desarrollarás tu máximo potencial y tasa de éxito.
+            </p>
+          </div>
+
+          <!-- Tarjeta de Folio Fácil de Recordar -->
+          <div class="max-w-md mx-auto p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-dorado-400/50 space-y-2">
+            <p class="text-xs uppercase tracking-widest text-dorado-200 font-bold">Tu Folio Personal de Recuperación</p>
+            <div class="flex items-center justify-center gap-3">
+              <span id="result-folio-display" class="font-mono text-2xl sm:text-3xl font-extrabold text-white tracking-wider">CH-26-0000</span>
+              <button onclick="copyFolioToClipboard('result-folio-display')"
+                      class="px-3 py-2 rounded-xl bg-dorado-500 hover:bg-dorado-400 text-azul-950 text-xs font-extrabold transition-colors flex items-center gap-1.5"
+                      title="Copiar Folio">
+                <i class="fa-regular fa-copy"></i>
+                <span>Copiar</span>
+              </button>
+            </div>
+            <p class="text-[11px] text-azul-200">
+              Guarda este folio; con él podrás volver a descargar tu hoja de evaluación en cualquier momento.
+            </p>
+          </div>
+
+          <!-- Botones de Descarga de Resultados del Alumno (SIN grupo asignado) -->
+          <div class="pt-3 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <button onclick="downloadStudentCertificatePDF(window.currentStudentRecord)"
+                    class="btn-shimmer w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-dorado-500 to-dorado-400 hover:from-dorado-400 hover:to-dorado-300 text-azul-950 font-extrabold text-base shadow-xl flex items-center justify-center gap-3 transition-all transform hover:scale-[1.02]">
+              <i class="fa-solid fa-file-pdf text-xl"></i>
+              <span>Descargar Hoja de Evaluación Membretada</span>
+            </button>
+
+            <button onclick="openCertificateModal(window.currentStudentRecord, false)"
+                    class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-base border border-white/25 flex items-center justify-center gap-2.5 transition-all">
+              <i class="fa-solid fa-eye"></i>
+              <span>Vista Previa del Documento</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Resumen Visual de Resultados Vocacionales del Alumno (Sin mostrar asignación interna de grupo) -->
+        <div id="student-result-summary-card" class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+          <!-- Renderizado dinámicamente -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VISTA 3: CONSULTA Y RECUPERACIÓN POR FOLIO (ALUMNO)
+         ====================================================================== -->
+    <section id="view-lookup" class="hidden max-w-3xl mx-auto space-y-8 animate-fade-up">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 text-center space-y-6">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-azul-900 text-dorado-300 flex items-center justify-center text-2xl shadow-lg">
+          <i class="fa-solid fa-file-invoice"></i>
+        </div>
+
+        <div class="space-y-2 max-w-xl mx-auto">
+          <span class="text-xs font-extrabold uppercase tracking-widest text-azul-700">Consulta de Resultados</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-azul-950">Recupera tu Hoja de Evaluación CHASIDE</h2>
+          <p class="text-sm text-slate-600">
+            Ingresa el <strong>Folio</strong> que te proporcionó la plataforma al concluir tu prueba para visualizar y descargar tu hoja membretada.
+          </p>
+        </div>
+
+        <form onsubmit="handleFolioLookup(event)" class="max-w-md mx-auto flex flex-col sm:flex-row gap-3">
+          <input type="text" id="lookup-folio-input" required placeholder="Ej. CH-26-4821"
+                 class="flex-grow px-5 py-4 rounded-2xl border-2 border-azul-900/20 focus:border-azul-900 bg-white font-mono text-center sm:text-left text-lg font-bold uppercase tracking-wider text-azul-950 outline-none" />
+          <button type="submit"
+                  class="btn-shimmer px-7 py-4 rounded-2xl bg-azul-900 hover:bg-azul-950 text-white font-bold shadow-lg flex items-center justify-center gap-2 transition-all">
+            <i class="fa-solid fa-search"></i>
+            <span>Buscar</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Resultado de Búsqueda por Folio -->
+      <div id="lookup-result-container" class="hidden space-y-6 animate-scale-in">
+        <!-- Se llena dinámicamente al encontrar el folio -->
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VISTA 4: PANEL DE CONTROL TOTAL DEL ADMINISTRADOR
+         ====================================================================== -->
+    <section id="view-admin" class="hidden space-y-8 animate-fade-up">
+
+      <!-- Pantalla de Acceso Administrador (PIN) -->
+      <div id="admin-login-gate" class="max-w-md mx-auto glass-card rounded-3xl p-8 text-center space-y-6">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-azul-950 to-azul-800 text-dorado-300 flex items-center justify-center text-2xl shadow-xl border border-azul-400/40">
+          <i class="fa-solid fa-lock"></i>
+        </div>
+        <div class="space-y-1.5">
+          <span class="text-xs font-extrabold uppercase tracking-widest text-azul-700">Acceso Restringido</span>
+          <h2 class="text-2xl font-extrabold text-azul-950">Panel Administrativo</h2>
+          <p class="text-xs text-slate-600">
+            Control de grupos de 30 alumnos, edición de expedientes y descarga de constancias oficiales con asignación de salón.
+          </p>
+        </div>
+
+        <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+          <input type="password" id="admin-pin-input" required placeholder="Ingresa clave institucional"
+                 class="w-full px-4 py-3.5 rounded-xl border border-slate-300 focus:border-azul-900 text-center font-mono text-lg tracking-widest outline-none" />
+          <p class="text-[11px] text-slate-500">Clave de acceso predeterminada: <strong class="font-mono text-azul-900">2026</strong></p>
+          <button type="submit"
+                  class="btn-shimmer w-full py-3.5 rounded-xl bg-azul-900 hover:bg-azul-950 text-white font-bold shadow-lg transition-all">
+            Ingresar al Panel de Control
+          </button>
+        </form>
+      </div>
+
+      <!-- Dashboard Principal del Administrador (Desbloqueado) -->
+      <div id="admin-dashboard-content" class="hidden space-y-8">
+        <!-- Cabecera Admin y Herramientas Rápidas -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="px-3 py-1 rounded-full bg-azul-900 text-dorado-300 text-xs font-bold uppercase tracking-wider">
+                Control Total Institucional
+              </span>
+              <span id="firebase-status-badge" class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold flex items-center gap-2">
+                <span class="relative flex h-2.5 w-2.5 shrink-0">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
+                </span>
+                <span>Conectando a la nube...</span>
+              </span>
+              <span class="text-xs text-slate-500 font-medium">Capacidad: 30 alumnos por salón/grupo</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-azul-950">Gestión de Resultados y Asignación de Grupos</h2>
+            <p class="text-sm text-slate-600">
+              Visualiza, edita datos, reasigna grupos manualmente y descarga constancias membretadas con salón asignado.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button onclick="seedDemoStudents()"
+                    class="px-4 py-2.5 rounded-xl bg-azul-100 hover:bg-azul-200 text-azul-950 text-xs font-bold border border-azul-300 flex items-center gap-2 transition-colors">
+              <i class="fa-solid fa-users-gear text-azul-800"></i>
+              <span>Cargar Muestra (15 Alumnos)</span>
+            </button>
+
+            <button onclick="exportAdminCSV()"
+                    class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm flex items-center gap-2 transition-colors">
+              <i class="fa-solid fa-file-excel"></i>
+              <span>Exportar Padrón CSV</span>
+            </button>
+
+            <button onclick="logoutAdmin()"
+                    class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold flex items-center gap-2 transition-colors">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span>Cerrar Sesión</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KPIs de Resumen -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="glass-card rounded-2xl p-5 border-l-4 border-azul-900">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-slate-500">Total Evaluados</span>
+              <i class="fa-solid fa-user-graduate text-azul-900 text-lg"></i>
+            </div>
+            <p id="kpi-total-students" class="text-3xl font-extrabold text-azul-950 mt-2">0</p>
+            <p class="text-xs text-slate-500 mt-1">Alumnos con folio activo</p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 border-l-4 border-dorado-500">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-slate-500">Área Mayor Éxito</span>
+              <i class="fa-solid fa-trophy text-dorado-600 text-lg"></i>
+            </div>
+            <p id="kpi-top-area" class="text-lg font-extrabold text-azul-950 mt-2 truncate">Sin registros</p>
+            <p id="kpi-top-area-count" class="text-xs text-slate-500 mt-1">0 alumnos clasificados</p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 border-l-4 border-azul-700">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-slate-500">Grupos Activos (30 c/u)</span>
+              <i class="fa-solid fa-chalkboard-user text-azul-700 text-lg"></i>
+            </div>
+            <p id="kpi-active-groups" class="text-3xl font-extrabold text-azul-950 mt-2">0</p>
+            <p class="text-xs text-slate-500 mt-1">Salones conformados automáticamente</p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 border-l-4 border-emerald-600">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-slate-500">Promedio Índice Éxito</span>
+              <i class="fa-solid fa-chart-line text-emerald-600 text-lg"></i>
+            </div>
+            <p id="kpi-avg-success" class="text-3xl font-extrabold text-azul-950 mt-2">0%</p>
+            <p class="text-xs text-slate-500 mt-1">Compatibilidad vocacional media</p>
+          </div>
+        </div>
+
+        <!-- Distribución de Salones y Grupos (30 personas por grupo) -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg sm:text-xl font-extrabold text-azul-950">Conformación de Grupos por Área (Capacidad Máx. 30 Alumnos)</h3>
+              <p class="text-xs text-slate-600">Los grupos se llenan automáticamente hasta 30 personas y puedes reasignar manualmente a cualquier alumno.</p>
+            </div>
+          </div>
+
+          <div id="admin-groups-overview" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            <!-- Tarjetas de ocupación de salones generadas dinámicamente -->
+          </div>
+        </div>
+
+        <!-- Buscador, Filtros y Tabla de Control de Alumnos -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <h3 class="text-lg sm:text-xl font-extrabold text-azul-950">Expedientes y Constancias de Alumnos</h3>
+
+            <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+              <!-- Buscador por Nombre o Folio -->
+              <div class="relative flex-grow sm:w-72">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input type="text" id="admin-search-input" oninput="renderAdminTable()"
+                       placeholder="Buscar por nombre, folio o correo..."
+                       class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-azul-900 bg-white text-sm outline-none" />
+              </div>
+
+              <!-- Filtro por Área -->
+              <select id="admin-filter-area" onchange="renderAdminTable()"
+                      class="px-4 py-2.5 rounded-xl border border-slate-300 focus:border-azul-900 bg-white text-sm font-medium outline-none">
+                <option value="ALL">Todas las Áreas (7)</option>
+                <option value="Higiene y Salud Comunitaria">1. Higiene y Salud Comunitaria</option>
+                <option value="Diseño Gráfico">2. Diseño Gráfico</option>
+                <option value="Comunicación">3. Comunicación</option>
+                <option value="Turismo">4. Turismo</option>
+                <option value="Contabilidad">5. Contabilidad</option>
+                <option value="Administración">6. Administración</option>
+                <option value="Intervención Educativa Obligatoria">7. Intervención Educativa Obligatoria</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Tabla Responsiva -->
+          <div class="overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-azul-950 text-white text-xs uppercase tracking-wider">
+                  <th class="py-3.5 px-4 font-bold">Folio</th>
+                  <th class="py-3.5 px-4 font-bold">Alumno y Procedencia</th>
+                  <th class="py-3.5 px-4 font-bold">Jerarquía Elegida (1°, 2°, 3°)</th>
+                  <th class="py-3.5 px-4 font-bold">Área Clasificada / Salón Asignado</th>
+                  <th class="py-3.5 px-4 font-bold text-center">Acciones y Constancia</th>
+                </tr>
+              </thead>
+              <tbody id="admin-students-tbody" class="divide-y divide-slate-200 bg-white text-sm">
+                <!-- Filas dinámicas -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       MODAL DE EDICIÓN Y REASIGNACIÓN MANUAL DE GRUPO (ADMINISTRADOR)
+       ======================================================================== -->
+  <div id="edit-student-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-azul-900/15 space-y-6 animate-scale-in max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-azul-900 text-dorado-300 flex items-center justify-center">
+            <i class="fa-solid fa-pen-to-square"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-extrabold text-azul-950">Editar Expediente y Asignación</h3>
+            <p class="text-xs text-slate-500">Los cambios se reflejarán automáticamente en la constancia membretada.</p>
+          </div>
+        </div>
+        <button onclick="closeEditModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="edit-student-form" onsubmit="saveStudentEdits(event)" class="space-y-4">
+        <input type="hidden" id="edit-student-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Folio (Identificador)</label>
+            <input type="text" id="edit-folio" readonly
+                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 font-mono text-sm font-bold text-slate-600 uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Grado y Grupo de Origen</label>
+            <input type="text" id="edit-grade" required
+                   oninput="this.value = this.value.toUpperCase()"
+                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-azul-900 text-sm font-medium uppercase outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nombre Completo del Alumno</label>
+          <input type="text" id="edit-name" required
+                 oninput="this.value = this.value.toUpperCase()"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-azul-900 text-sm font-medium uppercase outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Correo Institucional</label>
+          <input type="email" id="edit-email" required
+                 oninput="this.value = this.value.toLowerCase()"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-azul-900 text-sm font-medium lowercase outline-none" />
+        </div>
+
+        <div class="p-4 rounded-2xl bg-azul-50/80 border border-azul-900/15 space-y-4">
+          <div class="flex items-center gap-2 text-xs font-extrabold uppercase text-azul-900">
+            <i class="fa-solid fa-sliders"></i>
+            <span>Asignación Manual de Capacitación y Salón (Máx. 30 alumnos)</span>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Área / Capacitación Asignada</label>
+            <select id="edit-assigned-area" required
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-azul-900/25 bg-white text-sm font-bold text-azul-950 outline-none">
+              <option value="Higiene y Salud Comunitaria">Higiene y Salud Comunitaria</option>
+              <option value="Diseño Gráfico">Diseño Gráfico</option>
+              <option value="Comunicación">Comunicación</option>
+              <option value="Turismo">Turismo</option>
+              <option value="Contabilidad">Contabilidad</option>
+              <option value="Administración">Administración</option>
+              <option value="Intervención Educativa Obligatoria">Intervención Educativa Obligatoria</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Salón / Grupo Asignado (Editable Manualmente)</label>
+            <select id="edit-assigned-group" required
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-azul-900/25 bg-white text-sm font-bold text-azul-950 outline-none">
+              <!-- Opciones generadas dinámicamente según ocupación -->
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" onclick="closeEditModal()"
+                  class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-bold hover:bg-slate-100">
+            Cancelar
+          </button>
+          <button type="submit"
+                  class="px-6 py-2.5 rounded-xl bg-azul-900 hover:bg-azul-950 text-white text-sm font-bold shadow-md">
+            Guardar Cambios
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL DE CONFIRMACIÓN DE ELIMINACIÓN (ADMINISTRADOR)
+       ======================================================================== -->
+  <div id="delete-confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl space-y-5 animate-scale-in text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-red-100 text-red-700 flex items-center justify-center text-2xl">
+        <i class="fa-solid fa-trash-can"></i>
+      </div>
+      <div class="space-y-1.5">
+        <h3 class="text-xl font-extrabold text-slate-900">¿Eliminar registro del alumno?</h3>
+        <p id="delete-modal-desc" class="text-sm text-slate-600">
+          Esta acción eliminará permanentemente su evaluación y liberará su lugar en el grupo asignado.
+        </p>
+      </div>
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <button onclick="closeDeleteModal()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-bold hover:bg-slate-100">
+          Cancelar
+        </button>
+        <button id="confirm-delete-btn" class="px-6 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold shadow-md">
+          Sí, Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL DE RESULTADOS A PROFUNDIDAD Y DICTAMEN DE ASIGNACIÓN (ADMINISTRADOR)
+       ======================================================================== -->
+  <div id="admin-deep-report-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-md p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-5xl w-full shadow-2xl border border-azul-900/20 overflow-hidden flex flex-col max-h-[92vh] animate-scale-in">
+      <!-- Cabecera del Expediente Profundo -->
+      <div class="bg-gradient-to-r from-azul-950 via-azul-900 to-azul-800 text-white px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-dorado-500 text-azul-950 flex items-center justify-center text-xl shadow-md">
+            <i class="fa-solid fa-microscope"></i>
+          </div>
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-widest text-dorado-300">Auditoría Vocacional y Ubicación Académica</span>
+            <h3 id="deep-report-student-name" class="text-lg sm:text-xl font-extrabold leading-tight">Expediente a Profundidad</h3>
+            <p id="deep-report-student-meta" class="text-xs text-azul-200 mt-0.5">Folio • Grado y Grupo • Correo</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button id="deep-report-btn-constancia"
+                  class="px-4 py-2.5 rounded-xl bg-dorado-500 hover:bg-dorado-400 text-azul-950 text-xs font-extrabold flex items-center gap-2 shadow-md transition-colors">
+            <i class="fa-solid fa-file-pdf"></i>
+            <span>Constancia con Salón</span>
+          </button>
+
+          <button id="deep-report-btn-edit"
+                  class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center gap-2 transition-colors">
+            <i class="fa-solid fa-pen-to-square"></i>
+            <span>Reasignar Grupo</span>
+          </button>
+
+          <button onclick="closeAdminDeepReportModal()"
+                  class="w-9 h-9 rounded-xl bg-white/10 hover:bg-red-500/80 text-white flex items-center justify-center transition-colors">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Cuerpo Desplazable del Análisis Profundo -->
+      <div id="admin-deep-report-body" class="p-6 sm:p-8 overflow-y-auto space-y-6 bg-slate-50/70">
+        <!-- Renderizado dinámicamente -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL DE VISTA PREVIA Y DESCARGA DE HOJA MEMBRETADA OFICIAL (PDF/PRINT)
+       ======================================================================== -->
+  <div id="certificate-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-md p-2 sm:p-6 overflow-y-auto">
+    <div class="bg-slate-100 rounded-3xl max-w-5xl w-full shadow-2xl border border-white/20 overflow-hidden flex flex-col max-h-[95vh]">
+      <!-- Barra superior del visor de documento -->
+      <div class="no-print bg-azul-950 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <i class="fa-solid fa-file-signature text-dorado-400 text-xl"></i>
+          <div>
+            <h3 id="cert-modal-title" class="text-sm sm:text-base font-extrabold">Hoja de Evaluación Vocacional Membretada</h3>
+            <p id="cert-modal-subtitle" class="text-[11px] text-azul-200">Formato Oficial Carta • Listo para descarga PDF</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button id="btn-modal-download-pdf"
+                  class="px-4 py-2 rounded-xl bg-dorado-500 hover:bg-dorado-400 text-azul-950 text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow-md transition-colors">
+            <i class="fa-solid fa-download"></i>
+            <span>Descargar PDF</span>
+          </button>
+
+          <button onclick="window.print()"
+                  class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors">
+            <i class="fa-solid fa-print"></i>
+            <span class="hidden sm:inline">Imprimir</span>
+          </button>
+
+          <button onclick="closeCertificateModal()"
+                  class="w-9 h-9 rounded-xl bg-white/10 hover:bg-red-500/80 text-white flex items-center justify-center transition-colors">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Área desplazable donde se renderiza la Hoja Membretada exacta -->
+      <div class="p-4 sm:p-8 overflow-y-auto flex justify-center bg-slate-200/80">
+        <div id="certificate-print-wrapper" class="bg-white shadow-2xl" style="width: 816px; height: 1050px; overflow: hidden;">
+          <!-- Aquí se inyecta dinámicamente el HTML de la Hoja Membretada -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor oculto en coordenadas (0,0) para renderizado exacto de PDF -->
+  <div id="hidden-pdf-render-sandbox" class="fixed top-0 left-0 opacity-0 pointer-events-none" style="z-index: -50;"></div>
+
+  <!-- FOOTER INSTITUCIONAL -->
+  <footer class="mt-auto border-t border-azul-900/10 bg-white/75 backdrop-blur-md py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <div class="flex items-center gap-2 font-semibold text-azul-950">
+        <span class="w-2 h-2 rounded-full bg-azul-900"></span>
+        <span>Sistema Institucional de Orientación Vocacional CHASIDE</span>
+      </div>
+      <p>Plataforma de Clasificación Académica y Capacitación para el Trabajo • Todos los derechos reservados.</p>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       LÓGICA DE APLICACIÓN, BASE DE DATOS FIRESTORE Y ALGORITMO CHASIDE
+       ======================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Configuración oficial del proyecto Firebase (chasideceut)
+    const firebaseConfig = {
+      apiKey: "AIzaSyAEtcOw_WgJRA-cUMegBS0NS8laZ0NyDQA",
+      authDomain: "chasideceut.firebaseapp.com",
+      projectId: "chasideceut",
+      storageBucket: "chasideceut.firebasestorage.app",
+      messagingSenderId: "173706070857",
+      appId: "1:173706070857:web:18c9caafc0ced9e013e898",
+      measurementId: "G-DR6F2037GM"
+    };
+
+    // =========================================================================
+    // 1. CATÁLOGO DE LAS 7 ÁREAS DE ESPECIALIZACIÓN Y CAPACIDAD DE GRUPO
+    // =========================================================================
+    const GROUP_CAPACITY = 30;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'chasideceut';
+
+    const INSTITUTIONAL_AREAS = [
+      {
+        id: 'Higiene y Salud Comunitaria',
+        number: 1,
+        name: 'Higiene y Salud Comunitaria',
+        icon: 'fa-heart-pulse',
+        color: '#0B1E3B',
+        description: 'Prevención sanitaria, promoción de la salud pública, primeros auxilios y bienestar integral comunitario.',
+        weights: { S: 0.55, I: 0.20, H: 0.15, C: 0.10 }
+      },
+      {
+        id: 'Diseño Gráfico',
+        number: 2,
+        name: 'Diseño Gráfico',
+        icon: 'fa-pen-nib',
+        color: '#1A406B',
+        description: 'Comunicación visual, identidad corporativa, ilustración digital, tipografía y producción multimedia.',
+        weights: { A: 0.60, I: 0.20, H: 0.10, C: 0.10 }
+      },
+      {
+        id: 'Comunicación',
+        number: 3,
+        name: 'Comunicación',
+        icon: 'fa-bullhorn',
+        color: '#235488',
+        description: 'Expresión oral y escrita, medios digitales, periodismo, relaciones públicas y producción audiovisual.',
+        weights: { H: 0.45, A: 0.25, C: 0.20, S: 0.10 }
+      },
+      {
+        id: 'Turismo',
+        number: 4,
+        name: 'Turismo',
+        icon: 'fa-plane-departure',
+        color: '#122E52',
+        description: 'Gestión hotelera, patrimonio cultural, hospitalidad, organización de eventos y servicios turísticos.',
+        weights: { C: 0.35, H: 0.30, S: 0.20, A: 0.15 }
+      },
+      {
+        id: 'Contabilidad',
+        number: 5,
+        name: 'Contabilidad',
+        icon: 'fa-calculator',
+        color: '#061226',
+        description: 'Registro financiero, auditoría, control fiscal, presupuestos y análisis numérico empresarial.',
+        weights: { C: 0.55, I: 0.30, E: 0.15 }
+      },
+      {
+        id: 'Administración',
+        number: 6,
+        name: 'Administración',
+        icon: 'fa-briefcase',
+        color: '#1A406B',
+        description: 'Liderazgo organizacional, planeación estratégica, gestión de recursos humanos y emprendimiento.',
+        weights: { C: 0.60, H: 0.20, S: 0.10, I: 0.10 }
+      },
+      {
+        id: 'Intervención Educativa Obligatoria',
+        number: 7,
+        name: 'Intervención Educativa Obligatoria',
+        icon: 'fa-chalkboard-user',
+        color: '#0B1E3B',
+        description: 'Docencia, orientación psicopedagógica, desarrollo infantil y acompañamiento formativo.',
+        weights: { H: 0.50, S: 0.35, A: 0.15 }
+      }
+    ];
+
+    // =========================================================================
+    // 2. CLAVES PSICOMÉTRICAS CHASIDE (98 REACTIVOS: 70 INTERESES + 28 APTITUDES)
+    // =========================================================================
+    const CHASIDE_KEY = {
+      C: {
+        name: 'Administrativas y Contables',
+        interests: [1, 12, 20, 53, 64, 71, 78, 85, 91, 98],
+        aptitudes: [2, 15, 46, 51],
+        description: 'Organización, liderazgo, control numérico, orden administrativo y gestión de recursos.'
+      },
+      H: {
+        name: 'Humanísticas y Sociales',
+        interests: [9, 25, 34, 41, 56, 67, 74, 80, 89, 95],
+        aptitudes: [30, 63, 72, 86],
+        description: 'Comunicación verbal, empatía social, enseñanza, expresión de ideas y comprensión humana.'
+      },
+      A: {
+        name: 'Artísticas',
+        interests: [3, 11, 21, 28, 36, 45, 50, 57, 81, 96],
+        aptitudes: [22, 39, 76, 82],
+        description: 'Creatividad visual, sensibilidad estética, innovación gráfica y expresión plástica o sonora.'
+      },
+      S: {
+        name: 'Medicina y Ciencias de la Salud',
+        interests: [8, 16, 23, 33, 44, 52, 62, 70, 87, 92],
+        aptitudes: [4, 29, 40, 69],
+        description: 'Vocación de servicio, cuidado preventivo, precisión clínica y apoyo comunitario.'
+      },
+      I: {
+        name: 'Ingeniería y Computación',
+        interests: [6, 19, 27, 38, 47, 54, 60, 75, 83, 97],
+        aptitudes: [10, 26, 59, 90],
+        description: 'Razonamiento lógico-matemático, resolución técnica de problemas y uso de herramientas tecnológicas.'
+      },
+      D: {
+        name: 'Defensa y Seguridad',
+        interests: [5, 14, 24, 31, 37, 48, 58, 65, 73, 84],
+        aptitudes: [13, 18, 43, 66],
+        description: 'Disciplina operativa, trabajo en equipo bajo presión, valentía y sentido del deber.'
+      },
+      E: {
+        name: 'Ciencias Exactas y Agrarias',
+        interests: [17, 32, 35, 42, 49, 61, 68, 77, 88, 93],
+        aptitudes: [7, 55, 79, 94],
+        description: 'Investigación científica, observación metodológica, análisis experimental y entorno natural.'
+      }
+    };
+
+    const CHASIDE_QUESTIONS = [
+      { id: 1, text: "¿Aceptarías trabajar escribiendo artículos en la sección económica de un diario?" },
+      { id: 2, text: "¿Te ofrecerías para organizar la despedida de soltero/a de uno de tus amigos?" },
+      { id: 3, text: "¿Te gustaría dirigir un proyecto de urbanización en tu provincia o ciudad?" },
+      { id: 4, text: "¿A una frustración siempre opones un pensamiento positivo?" },
+      { id: 5, text: "¿Te dedicarías a socorrer a personas accidentadas o atacadas por asaltantes?" },
+      { id: 6, text: "¿Cuando eras chico/a, te interesaba saber cómo estaban construidos tus juguetes?" },
+      { id: 7, text: "¿Te interesan más los misterios de la naturaleza que los secretos de la tecnología?" },
+      { id: 8, text: "¿Escuchas atentamente los problemas que te plantean tus amigos?" },
+      { id: 9, text: "¿Te ofrecerías para explicar a tus compañeros un determinado tema que ellos no entendieron?" },
+      { id: 10, text: "¿Eres exigente y crítico con tu equipo de trabajo?" },
+      { id: 11, text: "¿Te atrae armar rompecabezas o puzzles?" },
+      { id: 12, text: "¿Puedes establecer la diferencia conceptual entre macroeconomía y microeconomía?" },
+      { id: 13, text: "¿Usar uniforme te hace sentir distinto, importante?" },
+      { id: 14, text: "¿Participarías como profesional en un espectáculo de acrobacia aérea?" },
+      { id: 15, text: "¿Organizas tu dinero de manera que te alcance hasta el próximo cobro?" },
+      { id: 16, text: "¿Convences fácilmente a otras personas sobre la validez de tus argumentos?" },
+      { id: 17, text: "¿Estás informado sobre los nuevos descubrimientos que se están realizando sobre la Teoría del Big-Bang?" },
+      { id: 18, text: "¿Ante una situación de emergencia actúas rápidamente?" },
+      { id: 19, text: "¿Cuando tienes que resolver un problema matemático, perseveras hasta encontrar la solución?" },
+      { id: 20, text: "¿Si te convocara tu club preferido para planificar, organizar y dirigir un campo de deportes, aceptarías?" },
+      { id: 21, text: "¿Eres el que pone un toque de alegría en las fiestas?" },
+      { id: 22, text: "¿Crees que los detalles son tan importantes como el todo?" },
+      { id: 23, text: "¿Te sentirías a gusto trabajando en un ámbito hospitalario?" },
+      { id: 24, text: "¿Te gustaría participar para mantener el orden ante grandes desórdenes y cataclismos?" },
+      { id: 25, text: "¿Pasarías varias horas leyendo algún libro de tu interés?" },
+      { id: 26, text: "¿Planificas detalladamente tus trabajos antes de empezar?" },
+      { id: 27, text: "¿Entablas una relación casi personal con tu computadora?" },
+      { id: 28, text: "¿Disfrutas modelando con arcilla?" },
+      { id: 29, text: "¿Ayudas habitualmente a los no videntes a cruzar la calle?" },
+      { id: 30, text: "¿Consideras importante que desde la escuela secundaria se fomente la actitud crítica y la participación activa?" },
+      { id: 31, text: "¿Aceptarías que las mujeres formaran parte de las fuerzas armadas bajo las mismas normas que los hombres?" },
+      { id: 32, text: "¿Te gustaría crear nuevas técnicas para descubrir las patologías de algunas enfermedades a través del microscopio?" },
+      { id: 33, text: "¿Participarías en una campaña de prevención contra la enfermedad de Chagas o dengue?" },
+      { id: 34, text: "¿Te interesan los temas relacionados al pasado y a la evolución del hombre?" },
+      { id: 35, text: "¿Te incluirías en un proyecto de investigación de los movimientos sísmicos y sus consecuencias?" },
+      { id: 36, text: "¿Fuera de los horarios escolares, dedicas algún día de la semana a la realización de actividades corporales?" },
+      { id: 37, text: "¿Te interesan las actividades de mucha acción y de reacción rápida en situaciones imprevistas y de peligro?" },
+      { id: 38, text: "¿Te ofrecerías para colaborar como voluntario en los gabinetes espaciales de la NASA?" },
+      { id: 39, text: "¿Te gusta más el trabajo manual que el trabajo intelectual?" },
+      { id: 40, text: "¿Estarías dispuesto a renunciar a un momento placentero para ofrecer tu servicio como profesional?" },
+      { id: 41, text: "¿Participarías de una investigación sobre la violencia en el fútbol?" },
+      { id: 42, text: "¿Te gustaría trabajar en un laboratorio mientras estudias?" },
+      { id: 43, text: "¿Arriesgarías tu vida para salvar la vida de otro que no conoces?" },
+      { id: 44, text: "¿Te agradaría hacer un curso de primeros auxilios?" },
+      { id: 45, text: "¿Tolerarías empezar tantas veces como fuere necesario hasta obtener el logro deseado?" },
+      { id: 46, text: "¿Distribuyes tus horarios del día adecuadamente para poder hacer todo lo planeado?" },
+      { id: 47, text: "¿Harías un curso para aprender a fabricar los instrumentos y/o piezas de las máquinas o aparatos con que trabajas?" },
+      { id: 48, text: "¿Elegirías una profesión en la que tuvieras que estar algunos meses alejado de tu familia, por ejemplo el marino?" },
+      { id: 49, text: "¿Te radicarías en una zona agrícola-ganadera para desarrollar tus actividades como profesional?" },
+      { id: 50, text: "¿Cuando estás en un grupo trabajando, te entusiasma producir ideas originales y que sean tenidas en cuenta?" },
+      { id: 51, text: "¿Te resulta fácil coordinar un grupo de trabajo?" },
+      { id: 52, text: "¿Te resultó interesante el estudio de las ciencias biológicas?" },
+      { id: 53, text: "¿Si una gran empresa solicita un profesional como gerente de comercialización, te sentirías a gusto desempeñando ese rol?" },
+      { id: 54, text: "¿Te incluirías en un proyecto nacional de desarrollo de la principal fuente de recursos de tu provincia?" },
+      { id: 55, text: "¿Tienes interés por saber cuáles son las causas que determinan ciertos fenómenos, aunque saberlo no altere tu vida?" },
+      { id: 56, text: "¿Descubriste algún filósofo o escritor que haya expresado tus mismas ideas con antelación?" },
+      { id: 57, text: "¿Desearías que te regalen algún instrumento musical para tu cumpleaños?" },
+      { id: 58, text: "¿Aceptarías colaborar con el cumplimiento de las normas en lugares públicos?" },
+      { id: 59, text: "¿Crees que tus ideas son importantes, y haces todo lo posible para ponerlas en práctica?" },
+      { id: 60, text: "¿Cuando se descompone un artefacto en tu casa, te dispones prontamente a repararlo?" },
+      { id: 61, text: "¿Formarías parte de un equipo de trabajo orientado a la preservación de la flora y la fauna en extinción?" },
+      { id: 62, text: "¿Acostumbras a leer revistas relacionadas con los últimos avances científicos y tecnológicos en el área de la salud?" },
+      { id: 63, text: "¿Preservar las raíces culturales de nuestro país, te parece importante y necesario?" },
+      { id: 64, text: "¿Te gustaría realizar una investigación que contribuyera a hacer más justa la distribución de la riqueza?" },
+      { id: 65, text: "¿Te gustaría realizar tareas auxiliares en una nave, como por ejemplo izado y arriado de velas, pintura y conservación del casco, arreglo de averías, conservación de motores, etc.?" },
+      { id: 66, text: "¿Crees que un país debe poseer la más alta tecnología armamentista, a cualquier precio?" },
+      { id: 67, text: "¿La libertad y la justicia son valores fundamentales en tu vida?" },
+      { id: 68, text: "¿Aceptarías hacer una práctica rentada en una industria de productos alimenticios en el sector de control de calidad?" },
+      { id: 69, text: "¿Consideras que la salud pública debe ser prioritaria, gratuita y eficiente para todos?" },
+      { id: 70, text: "¿Te gustaría investigar sobre alguna nueva vacuna?" },
+      { id: 71, text: "¿En un equipo de trabajo, preferís el rol de coordinador?" },
+      { id: 72, text: "¿En una discusión entre amigos, te ofrecés como mediador?" },
+      { id: 73, text: "¿Estás de acuerdo con la formación de un cuerpo de soldados profesionales?" },
+      { id: 74, text: "¿Lucharías por una causa justa hasta las últimas consecuencias?" },
+      { id: 75, text: "¿Te gustaría investigar científicamente sobre cultivos agrícolas?" },
+      { id: 76, text: "¿Harías un nuevo diseño de una prenda pasada de moda, ante una reunión imprevista?" },
+      { id: 77, text: "¿Visitarías un observatorio astronómico para conocer en acción el funcionamiento de los aparatos?" },
+      { id: 78, text: "¿Dirigirías el área de importación y exportación de una empresa?" },
+      { id: 79, text: "¿Te inhibís al entrar a un lugar nuevo con gente desconocida?" },
+      { id: 80, text: "¿Te gratificaría el trabajar con niños?" },
+      { id: 81, text: "¿Harías el diseño de un afiche para una campaña contra el sida?" },
+      { id: 82, text: "¿Dirigirías un grupo de teatro independiente?" },
+      { id: 83, text: "¿Enviarías tu currículum a una empresa automotriz que solicita gerente para su área de producción?" },
+      { id: 84, text: "¿Participarías en un grupo de defensa internacional dentro de alguna fuerza armada?" },
+      { id: 85, text: "¿Te costearías tus estudios trabajando en una auditoría?" },
+      { id: 86, text: "¿Eres de los que defiendes causas perdidas?" },
+      { id: 87, text: "¿Ante una emergencia epidémica participarías en una campaña brindando tu ayuda?" },
+      { id: 88, text: "¿Sabrías responder qué significa ADN y ARN?" },
+      { id: 89, text: "¿Elegirías una carrera cuyo instrumento de trabajo fuere la utilización de un idioma extranjero?" },
+      { id: 90, text: "¿Trabajar con objetos te resulta más gratificante que trabajar con personas?" },
+      { id: 91, text: "¿Te resultaría gratificante ser asesor contable en una empresa reconocida?" },
+      { id: 92, text: "¿Ante un llamado solidario, te ofrecerías para cuidar a un enfermo?" },
+      { id: 93, text: "¿Te atrae investigar sobre los misterios del universo, por ejemplo los agujeros negros?" },
+      { id: 94, text: "¿El trabajo individual te resulta más rápido y efectivo que el trabajo grupal?" },
+      { id: 95, text: "¿Dedicarías parte de tu tiempo a ayudar a personas de zonas carenciadas?" },
+      { id: 96, text: "¿Cuando elegís tu ropa o decorás un ambiente, tenés en cuenta la combinación de los colores, las telas o el estilo de los muebles?" },
+      { id: 97, text: "¿Te gustaría trabajar como profesional dirigiendo la construcción de una empresa hidroeléctrica?" },
+      { id: 98, text: "¿Sabes qué es el PBI?" }
+    ];
+
+    // =========================================================================
+    // 3. ESTADO GLOBAL DE LA APLICACIÓN
+    // =========================================================================
+    let app = null;
+    let auth = null;
+    let db = null;
+    let analytics = null;
+    let currentUser = null;
+    let useCloudFirestore = false;
+    let firestoreListenerStarted = false;
+
+    let allStudents = [];
+    window.currentStudentRecord = null;
+    let isAdminAuthenticated = false;
+    let pendingDeleteId = null;
+
+    let testState = {
+      step: 1,
+      name: '',
+      gradeGroup: '',
+      email: '',
+      folio: '',
+      hierarchicalChoices: [],
+      answers: {},
+      currentBlock: 0
+    };
+
+    // =========================================================================
+    // 4. INICIALIZACIÓN DE FIREBASE / FIRESTORE (PERSISTENCIA 100% EN LA NUBE)
+    // =========================================================================
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * Garantiza que el logotipo institucional aparezca en todas las pestañas del navegador
+     * aplicando respaldo progresivo (Google Drive HD -> Thumbnail -> Escudo Vectorial SVG).
+     */
+    function initFaviconWithFallback() {
+      const primaryUrl = "https://lh3.googleusercontent.com/d/1ao9olFJOvSPvgmeyLJhkD1P0Pmq_R3T2";
+      const backupUrl = "https://drive.google.com/thumbnail?id=1ao9olFJOvSPvgmeyLJhkD1P0Pmq_R3T2&sz=w256";
+      const svgShieldUri = "data:image/svg+xml," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +
+        `<path d="M32 4L8 14V30C8 46.5 18.2 58.6 32 62C45.8 58.6 56 46.5 56 30V14L32 4Z" fill="#0B1E3B" stroke="#C59B27" stroke-width="4"/>` +
+        `<path d="M22 27L32 21L42 27L32 33L22 27Z" fill="#D8A73E"/>` +
+        `</svg>`
+      );
+
+      const applyIconHref = (href) => {
+        ['dynamic-favicon', 'dynamic-shortcut-icon', 'dynamic-apple-icon'].forEach(id => {
+          const linkEl = document.getElementById(id);
+          if (linkEl) linkEl.href = href;
+        });
+      };
+
+      const tester = new Image();
+      tester.onload = () => applyIconHref(primaryUrl);
+      tester.onerror = () => {
+        const backupTester = new Image();
+        backupTester.onload = () => applyIconHref(backupUrl);
+        backupTester.onerror = () => applyIconHref(svgShieldUri);
+        backupTester.src = backupUrl;
+      };
+      tester.src = primaryUrl;
+    }
+
+    /**
+     * Actualiza el indicador luminoso parpadeante en toda la interfaz:
+     * - 'connected' -> Luz VERDE parpadeante (Conectado a la nube)
+     * - 'local'     -> Luz AMARILLA parpadeante (Caché local / Sincronizando)
+     * - 'offline'   -> Luz ROJA parpadeante (Sin conexión)
+     */
+    function updateFirebaseStatusBadge(status, customDetailText = '') {
+      const globalPill = document.getElementById('global-cloud-status');
+      const adminBadge = document.getElementById('firebase-status-badge');
+
+      const presets = {
+        connected: {
+          pillClass: 'px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-xs font-bold flex items-center gap-2 shadow-sm transition-all',
+          adminClass: 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-bold flex items-center gap-2',
+          pingColor: 'bg-emerald-400',
+          dotColor: 'bg-emerald-600',
+          shortLabel: 'Conectado a la nube',
+          adminLabel: customDetailText || 'Conectado a la nube • chasideceut'
+        },
+        local: {
+          pillClass: 'px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-bold flex items-center gap-2 shadow-sm transition-all',
+          adminClass: 'px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold flex items-center gap-2',
+          pingColor: 'bg-amber-400',
+          dotColor: 'bg-amber-500',
+          shortLabel: 'Memoria local',
+          adminLabel: customDetailText || 'Memoria local • Sincronizando con la nube'
+        },
+        offline: {
+          pillClass: 'px-3 py-2 rounded-xl border border-red-300 bg-red-50 text-red-900 text-xs font-bold flex items-center gap-2 shadow-sm transition-all',
+          adminClass: 'px-3 py-1 rounded-full bg-red-100 text-red-900 border border-red-300 text-xs font-bold flex items-center gap-2',
+          pingColor: 'bg-red-400',
+          dotColor: 'bg-red-600',
+          shortLabel: 'Sin conexión',
+          adminLabel: customDetailText || 'Sin conexión a la nube'
+        }
+      };
+
+      const cfg = presets[status] || presets.offline;
+      const blinkingDotHTML = `
+        <span class="relative flex h-2.5 w-2.5 shrink-0">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full ${cfg.pingColor} opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 ${cfg.dotColor}"></span>
+        </span>
+      `;
+
+      if (globalPill) {
+        globalPill.className = cfg.pillClass;
+        globalPill.innerHTML = `${blinkingDotHTML}<span class="hidden sm:inline">${escapeHTML(cfg.shortLabel)}</span>`;
+      }
+
+      if (adminBadge) {
+        adminBadge.className = cfg.adminClass;
+        adminBadge.innerHTML = `${blinkingDotHTML}<span>${escapeHTML(cfg.adminLabel)}</span>`;
+      }
+    }
+
+    async function initDatabase() {
+      // Monitoreo instantáneo de estado de red del navegador
+      window.addEventListener('offline', () => {
+        updateFirebaseStatusBadge('offline', 'Sin conexión a internet');
+        showToast('Se perdió la conexión a internet. Reconectando con la nube...', 'error');
+      });
+
+      window.addEventListener('online', () => {
+        updateFirebaseStatusBadge('local', 'Reconectando con la nube...');
+        if (!firestoreListenerStarted && db) {
+          subscribeToStudentsCollection();
+        }
+      });
+
+      if (!navigator.onLine) {
+        updateFirebaseStatusBadge('offline', 'Sin conexión a internet');
+      } else {
+        updateFirebaseStatusBadge('local', 'Estableciendo conexión con la nube...');
+      }
+
+      try {
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        useCloudFirestore = true;
+
+        try {
+          analytics = getAnalytics(app);
+        } catch (analyticsErr) {
+          console.warn("Firebase Analytics omitido en este entorno:", analyticsErr);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          if (user && !firestoreListenerStarted) {
+            subscribeToStudentsCollection();
+          }
+        });
+
+        try {
+          await signInAnonymously(auth);
+        } catch (authErr) {
+          console.warn("Autenticación anónima pendiente en consola Firebase:", authErr);
+          if (!firestoreListenerStarted) {
+            subscribeToStudentsCollection();
+          }
+        }
+      } catch (err) {
+        console.error("Error inicializando Firebase (chasideceut):", err);
+        useCloudFirestore = false;
+        updateFirebaseStatusBadge('offline', 'Sin conexión con Firebase');
+        refreshAllViews();
+      }
+    }
+
+    function subscribeToStudentsCollection() {
+      if (!db) return;
+      firestoreListenerStarted = true;
+
+      // Regla 1: Ruta estricta /artifacts/{appId}/public/data/{collectionName}
+      const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'chaside_evaluations');
+
+      // Regla 2: Consulta simple sin orderBy ni where complejos; ordenar en JS
+      onSnapshot(colRef, { includeMetadataChanges: true }, (snapshot) => {
+        const list = [];
+        snapshot.forEach((docSnap) => {
+          list.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        allStudents = list;
+        useCloudFirestore = true;
+
+        if (!navigator.onLine) {
+          updateFirebaseStatusBadge('offline', 'Sin conexión a internet');
+        } else if (snapshot.metadata.fromCache) {
+          updateFirebaseStatusBadge('local', 'Caché local • Sincronizando con la nube...');
+        } else {
+          updateFirebaseStatusBadge('connected', 'Conectado a la nube • chasideceut');
+        }
+
+        if (window.currentStudentRecord) {
+          const updatedActive = allStudents.find(s => s.id === window.currentStudentRecord.id);
+          if (updatedActive) window.currentStudentRecord = updatedActive;
+        }
+
+        refreshAllViews();
+      }, (error) => {
+        console.error("Error en listener de Firestore (chasideceut):", error);
+        firestoreListenerStarted = false;
+        if (!navigator.onLine) {
+          updateFirebaseStatusBadge('offline', 'Sin conexión a internet');
+        } else {
+          updateFirebaseStatusBadge('offline', 'Sin conexión al servidor Firestore (revisa reglas)');
+        }
+        // Reintentar conexión automática cada 5 segundos
+        setTimeout(() => {
+          if (!firestoreListenerStarted && navigator.onLine) {
+            subscribeToStudentsCollection();
+          }
+        }, 5000);
+        refreshAllViews();
+      });
+    }
+
+    async function persistStudentRecord(record) {
+      if (!navigator.onLine) {
+        updateFirebaseStatusBadge('offline', 'Sin conexión a internet');
+        showToast("Sin conexión a internet. Conéctate a la red para guardar los datos en la nube.", "error");
+        return false;
+      }
+      if (!db) {
+        updateFirebaseStatusBadge('offline', 'Sin conexión con Firebase');
+        showToast("No hay conexión activa con la base de datos en la nube.", "error");
+        return false;
+      }
+
+      try {
+        if (!auth.currentUser) {
+          try { await signInAnonymously(auth); } catch (_) {}
+        }
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'chaside_evaluations', record.id);
+        await setDoc(docRef, record);
+        updateFirebaseStatusBadge('connected', 'Conectado a la nube • chasideceut');
+        return true;
+      } catch (err) {
+        console.error("Error guardando en Firestore:", err);
+        updateFirebaseStatusBadge('offline', 'Error de escritura en la nube');
+        showToast("No se pudo guardar en la nube. Verifica tu conexión o permisos de Firestore.", "error");
+        return false;
+      }
+    }
+
+    async function updateStudentRecord(id, partialUpdates) {
+      if (!navigator.onLine) {
+        updateFirebaseStatusBadge('offline', 'Sin conexión a internet');
+        showToast("Sin conexión a internet. No se pueden guardar cambios sin conexión a la nube.", "error");
+        return false;
+      }
+      if (!db) {
+        updateFirebaseStatusBadge('offline', 'Sin conexión con Firebase');
+        showToast("No hay conexión activa con la nube.", "error");
+        return false;
+      }
+
+      try {
+        if (!auth.currentUser) {
+          try { await signInAnonymously(auth); } catch (_) {}
+        }
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'chaside_evaluations', id);
+        await updateDoc(docRef, partialUpdates);
+        if (window.currentStudentRecord && window.currentStudentRecord.id === id) {
+          window.currentStudentRecord = { ...window.currentStudentRecord, ...partialUpdates };
+        }
+        updateFirebaseStatusBadge('connected', 'Conectado a la nube • chasideceut');
+        return true;
+      } catch (err) {
+        console.error("Error actualizando en Firestore:", err);
+        updateFirebaseStatusBadge('offline', 'Error de actualización en la nube');
+        showToast("Error al actualizar el expediente en la nube.", "error");
+        return false;
+      }
+    }
+
+    async function removeStudentRecord(id) {
+      if (!navigator.onLine) {
+        updateFirebaseStatusBadge('offline', 'Sin conexión a internet');
+        showToast("Sin conexión a internet. No se puede eliminar sin conexión a la nube.", "error");
+        return false;
+      }
+      if (!db) {
+        updateFirebaseStatusBadge('offline', 'Sin conexión con Firebase');
+        showToast("No hay conexión activa con la nube.", "error");
+        return false;
+      }
+
+      try {
+        if (!auth.currentUser) {
+          try { await signInAnonymously(auth); } catch (_) {}
+        }
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'chaside_evaluations', id);
+        await deleteDoc(docRef);
+        updateFirebaseStatusBadge('connected', 'Conectado a la nube • chasideceut');
+        return true;
+      } catch (err) {
+        console.error("Error eliminando en Firestore:", err);
+        updateFirebaseStatusBadge('offline', 'Error al eliminar en la nube');
+        showToast("Error al eliminar el registro en la nube.", "error");
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // 5. UTILIDADES DE INTERFAZ Y NAVEGACIÓN
+    // =========================================================================
+    window.handleLogoError = function(imgEl, fallbackId) {
+      const attempt = parseInt(imgEl.dataset.retryCount || "0", 10);
+      if (attempt === 0) {
+        imgEl.dataset.retryCount = "1";
+        imgEl.src = "https://drive.google.com/thumbnail?id=1ao9olFJOvSPvgmeyLJhkD1P0Pmq_R3T2&sz=w1000";
+      } else if (attempt === 1) {
+        imgEl.dataset.retryCount = "2";
+        imgEl.src = "https://drive.google.com/uc?export=view&id=1ao9olFJOvSPvgmeyLJhkD1P0Pmq_R3T2";
+      } else {
+        imgEl.classList.add('hidden');
+        const fallback = document.getElementById(fallbackId);
+        if (fallback) fallback.classList.remove('hidden');
+      }
+    };
+
+    window.showToast = function(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-azul-950 text-white border-dorado-400',
+        error: 'bg-red-900 text-white border-red-400',
+        info: 'bg-azul-900 text-white border-azul-400/60'
+      };
+      const icons = {
+        success: 'fa-circle-check text-dorado-400',
+        error: 'fa-circle-exclamation text-red-300',
+        info: 'fa-circle-info text-dorado-300'
+      };
+
+      toast.className = `pointer-events-auto p-4 rounded-2xl border shadow-2xl flex items-center gap-3 text-xs sm:text-sm font-semibold animate-fade-up ${styles[type] || styles.info}`;
+      toast.innerHTML = `
+        <i class="fa-solid ${icons[type] || icons.info} text-lg shrink-0"></i>
+        <span class="leading-snug">${message}</span>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-10px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3800);
+    };
+
+    window.copyFolioToClipboard = function(elementId) {
+      const text = document.getElementById(elementId)?.innerText || '';
+      if (!text) return;
+      const tempInput = document.createElement('input');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast(`Folio ${text} copiado al portapapeles.`, 'success');
+    };
+
+    window.navigateTo = function(viewName) {
+      const views = ['home', 'test', 'lookup', 'admin'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.add('hidden');
+      });
+
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.remove('hidden');
+
+      // Actualizar estado visual de las pestañas
+      const tabHome = document.getElementById('tab-home');
+      const tabLookup = document.getElementById('tab-lookup');
+      const tabAdmin = document.getElementById('tab-admin');
+
+      [tabHome, tabLookup].forEach(btn => {
+        btn.className = "px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 text-slate-700 hover:bg-azul-50 hover:text-azul-900";
+      });
+      tabAdmin.className = "px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 border border-azul-900/20 bg-azul-50 text-azul-950 hover:bg-azul-100";
+
+      if (viewName === 'home' || viewName === 'test') {
+        tabHome.className = "px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-azul-900 text-white shadow-md shadow-azul-900/25";
+      } else if (viewName === 'lookup') {
+        tabLookup.className = "px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-azul-900 text-white shadow-md shadow-azul-900/25";
+      } else if (viewName === 'admin') {
+        tabAdmin.className = "px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-azul-950 text-dorado-300 shadow-md";
+        if (isAdminAuthenticated) refreshAdminDashboard();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    function renderAreasShowcase() {
+      const grid = document.getElementById('areas-showcase-grid');
+      if (!grid) return;
+      grid.innerHTML = INSTITUTIONAL_AREAS.map(area => `
+        <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white shadow-md" style="background-color: ${area.color};">
+                <i class="fa-solid ${area.icon} text-lg"></i>
+              </div>
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-azul-50 text-azul-900">Área 0${area.number}</span>
+            </div>
+            <h4 class="text-base font-extrabold text-azul-950 leading-snug">${area.name}</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">${area.description}</p>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-azul-700">
+            <span>Cupo por salón: 30 alumnos</span>
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 6. FLUJO DE EVALUACIÓN DEL ALUMNO (PASOS 1 A 4)
+    // =========================================================================
+    function generateMemorableFolio() {
+      const year = new Date().getFullYear().toString().slice(-2);
+      let folio = '';
+      let exists = true;
+      while (exists) {
+        const randNum = Math.floor(1000 + Math.random() * 9000);
+        folio = `CH-${year}-${randNum}`;
+        exists = allStudents.some(s => s.folio === folio);
+      }
+      return folio;
+    }
+
+    window.startNewEvaluation = function() {
+      testState = {
+        step: 1,
+        name: '',
+        gradeGroup: '',
+        email: '',
+        folio: generateMemorableFolio(),
+        hierarchicalChoices: [],
+        answers: {},
+        currentBlock: 0
+      };
+      document.getElementById('student-info-form').reset();
+      navigateTo('test');
+      goToTestStep(1);
+    };
+
+    window.goToTestStep = function(stepNumber) {
+      testState.step = stepNumber;
+      const titles = {
+        1: "Paso 1: Registro de Identificación del Alumno",
+        2: "Paso 2: Selección Jerárquica de Intereses (Top 3)",
+        3: "Paso 3: Cuestionario Psicométrico CHASIDE (98 Ítems)",
+        4: "Paso 4: Resultados Vocacionales y Descarga Oficial"
+      };
+      document.getElementById('test-step-title').innerText = titles[stepNumber];
+
+      for (let i = 1; i <= 4; i++) {
+        const stepEl = document.getElementById(`test-step-${i}`);
+        const pillEl = document.getElementById(`step-pill-${i}`);
+        if (i === stepNumber) {
+          stepEl.classList.remove('hidden');
+          pillEl.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-azul-900 text-white flex items-center gap-1.5 shadow-sm";
+        } else {
+          stepEl.classList.add('hidden');
+          pillEl.className = i < stepNumber
+            ? "px-3 py-1.5 rounded-xl text-xs font-bold bg-azul-100 text-azul-950 flex items-center gap-1.5"
+            : "px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 text-slate-600 flex items-center gap-1.5";
+        }
+      }
+
+      if (stepNumber === 2) {
+        document.getElementById('badge-step2-folio').innerText = testState.folio;
+        renderHierarchicalSelector();
+      } else if (stepNumber === 3) {
+        renderQuestionBlock();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.handleStep1Submit = function(e) {
+      e.preventDefault();
+      const name = document.getElementById('input-student-name').value.trim().toUpperCase();
+      const gradeGroup = document.getElementById('input-student-grade').value.trim().toUpperCase();
+      const email = document.getElementById('input-student-email').value.trim().toLowerCase();
+
+      if (!name || !gradeGroup || !email) {
+        showToast("Por favor completa todos tus datos académicos.", "error");
+        return;
+      }
+
+      testState.name = name;
+      testState.gradeGroup = gradeGroup;
+      testState.email = email;
+      if (!testState.folio) testState.folio = generateMemorableFolio();
+
+      showToast(`Registro iniciado. Tu folio asignado es ${testState.folio}`, "success");
+      goToTestStep(2);
+    };
+
+    // =========================================================================
+    // 7. ÍTEM JERÁRQUICO (TOP 3) Y CUESTIONARIO CHASIDE DE 98 REACTIVOS
+    // =========================================================================
+    function renderHierarchicalSelector() {
+      // Actualizar tarjetas superiores 1°, 2° y 3°
+      for (let i = 0; i < 3; i++) {
+        const slotEl = document.getElementById(`rank-slot-${i}`);
+        const labelEl = document.getElementById(`rank-label-${i}`);
+        const chosenId = testState.hierarchicalChoices[i];
+        if (chosenId) {
+          labelEl.innerText = chosenId;
+          labelEl.className = "text-sm font-extrabold text-white mt-0.5";
+          slotEl.className = "p-3.5 rounded-xl bg-white/20 border border-dorado-400 flex items-center justify-between shadow-sm";
+        } else {
+          labelEl.innerText = "Selecciona de la lista...";
+          labelEl.className = "text-sm font-bold text-white/65 mt-0.5";
+          slotEl.className = "p-3.5 rounded-xl bg-white/10 border border-white/20 flex items-center justify-between";
+        }
+      }
+
+      // Renderizar las 7 áreas disponibles
+      const listContainer = document.getElementById('hierarchical-areas-list');
+      if (!listContainer) return;
+
+      listContainer.innerHTML = INSTITUTIONAL_AREAS.map(area => {
+        const rankIdx = testState.hierarchicalChoices.indexOf(area.id);
+        const isSelected = rankIdx !== -1;
+        const rankBadge = isSelected ? `${rankIdx + 1}° Opción` : 'Seleccionar';
+
+        return `
+          <button type="button" onclick="toggleHierarchyChoice('${area.id}')"
+                  class="p-4 rounded-2xl border-2 text-left transition-all flex items-center justify-between gap-3 ${
+                    isSelected
+                      ? 'border-azul-900 bg-azul-50 shadow-md'
+                      : 'border-slate-200 bg-white hover:border-azul-400 hover:bg-slate-50'
+                  }">
+            <div class="flex items-center gap-3.5">
+              <div class="w-10 h-10 rounded-xl text-white flex items-center justify-center shrink-0 shadow-sm"
+                   style="background-color: ${area.color};">
+                <i class="fa-solid ${area.icon}"></i>
+              </div>
+              <div>
+                <h4 class="text-sm font-extrabold text-azul-950">${area.name}</h4>
+                <p class="text-[11px] text-slate-500 line-clamp-1">${area.description}</p>
+              </div>
+            </div>
+
+            <span class="px-3 py-1 rounded-xl text-xs font-extrabold shrink-0 ${
+              isSelected
+                ? 'bg-azul-900 text-dorado-300'
+                : 'bg-slate-100 text-slate-600'
+            }">
+              ${rankBadge}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.toggleHierarchyChoice = function(areaId) {
+      const idx = testState.hierarchicalChoices.indexOf(areaId);
+      if (idx !== -1) {
+        testState.hierarchicalChoices.splice(idx, 1);
+      } else {
+        if (testState.hierarchicalChoices.length >= 3) {
+          showToast("Ya elegiste tus 3 opciones jerárquicas. Desmarca una si deseas cambiar el orden.", "info");
+          return;
+        }
+        testState.hierarchicalChoices.push(areaId);
+      }
+      renderHierarchicalSelector();
+    };
+
+    window.clearHierarchySelection = function() {
+      testState.hierarchicalChoices = [];
+      renderHierarchicalSelector();
+    };
+
+    window.handleStep2Submit = function() {
+      if (testState.hierarchicalChoices.length !== 3) {
+        showToast("Debes seleccionar exactamente 3 áreas en orden de preferencia (1°, 2° y 3°).", "error");
+        return;
+      }
+      testState.currentBlock = 0;
+      goToTestStep(3);
+    };
+
+    function updateProgressUI() {
+      const answeredTotal = Object.keys(testState.answers).length;
+      const pct = Math.round((answeredTotal / CHASIDE_QUESTIONS.length) * 100);
+      document.getElementById('answered-count').innerText = answeredTotal;
+      document.getElementById('progress-percentage').innerText = `${pct}%`;
+      document.getElementById('test-progress-bar').style.width = `${pct}%`;
+      document.getElementById('current-block-num').innerText = testState.currentBlock + 1;
+    }
+
+    function renderQuestionBlock() {
+      const blockSize = 14;
+      const start = testState.currentBlock * blockSize;
+      const end = start + blockSize;
+      const slice = CHASIDE_QUESTIONS.slice(start, end);
+
+      updateProgressUI();
+
+      const container = document.getElementById('questions-container');
+      container.innerHTML = slice.map(q => {
+        const val = testState.answers[q.id];
+        const isYes = val === true;
+        const isNo = val === false;
+
+        return `
+          <div id="question-card-${q.id}"
+               class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all ${
+                 val !== undefined ? 'border-l-4 border-l-azul-900' : 'border-l-4 border-l-slate-300'
+               }">
+            <div class="flex items-start gap-3.5">
+              <span class="w-8 h-8 rounded-xl bg-azul-900/10 text-azul-950 font-mono text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                ${q.id}
+              </span>
+              <p class="text-sm sm:text-base font-semibold text-slate-800 leading-snug">${q.text}</p>
+            </div>
+
+            <div class="flex items-center gap-2.5 shrink-0 self-end sm:self-center">
+              <button type="button" onclick="answerQuestion(${q.id}, true)"
+                      class="px-5 py-2.5 rounded-xl text-xs font-extrabold transition-all border ${
+                        isYes
+                          ? 'bg-azul-900 text-white border-azul-900 shadow-md'
+                          : 'bg-white text-slate-700 border-slate-300 hover:border-azul-700 hover:bg-azul-50'
+                      }">
+                <i class="fa-solid fa-check mr-1"></i> SÍ
+              </button>
+
+              <button type="button" onclick="answerQuestion(${q.id}, false)"
+                      class="px-5 py-2.5 rounded-xl text-xs font-extrabold transition-all border ${
+                        isNo
+                          ? 'bg-slate-800 text-white border-slate-800 shadow-md'
+                          : 'bg-white text-slate-700 border-slate-300 hover:border-slate-500 hover:bg-slate-100'
+                      }">
+                <i class="fa-solid fa-xmark mr-1"></i> NO
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Puntos de los 7 bloques
+      const dotsContainer = document.getElementById('block-dots-container');
+      dotsContainer.innerHTML = Array.from({ length: 7 }, (_, i) => {
+        const active = i === testState.currentBlock;
+        return `<span class="h-2.5 rounded-full transition-all ${active ? 'w-7 bg-azul-900' : 'w-2.5 bg-slate-300'}"></span>`;
+      }).join('');
+
+      document.getElementById('btn-prev-block').disabled = testState.currentBlock === 0;
+      document.getElementById('btn-next-block-text').innerText =
+        testState.currentBlock === 6 ? 'Finalizar y Ver Resultados' : 'Siguiente Bloque';
+    }
+
+    window.answerQuestion = function(qId, boolVal) {
+      testState.answers[qId] = boolVal;
+      renderQuestionBlock();
+    };
+
+    window.changeQuestionBlock = async function(delta) {
+      if (delta === -1) {
+        if (testState.currentBlock > 0) {
+          testState.currentBlock--;
+          renderQuestionBlock();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        return;
+      }
+
+      // Validar que todas las preguntas del bloque actual estén respondidas
+      const blockSize = 14;
+      const start = testState.currentBlock * blockSize;
+      const end = start + blockSize;
+      const slice = CHASIDE_QUESTIONS.slice(start, end);
+      const firstUnanswered = slice.find(q => testState.answers[q.id] === undefined);
+
+      if (firstUnanswered) {
+        showToast(`Por favor responde la pregunta #${firstUnanswered.id} antes de continuar.`, "error");
+        const el = document.getElementById(`question-card-${firstUnanswered.id}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      if (testState.currentBlock < 6) {
+        testState.currentBlock++;
+        renderQuestionBlock();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        await finishTestAndSave();
+      }
+    };
+
+    window.autoFillDemoAnswers = function() {
+      const topChoiceArea = INSTITUTIONAL_AREAS.find(a => a.id === testState.hierarchicalChoices[0]);
+      const favoredLetters = topChoiceArea ? Object.keys(topChoiceArea.weights) : ['C', 'H'];
+
+      CHASIDE_QUESTIONS.forEach(q => {
+        if (testState.answers[q.id] === undefined) {
+          const belongsToFavored = favoredLetters.some(letter =>
+            CHASIDE_KEY[letter].interests.includes(q.id) || CHASIDE_KEY[letter].aptitudes.includes(q.id)
+          );
+          testState.answers[q.id] = belongsToFavored ? Math.random() > 0.2 : Math.random() > 0.65;
+        }
+      });
+
+      renderQuestionBlock();
+      showToast("Cuestionario completado con respuestas de demostración.", "success");
+    };
+
+    function evaluateChasideAndClassify(answers, hierarchicalChoices) {
+      const chasideScores = {};
+      Object.entries(CHASIDE_KEY).forEach(([letter, info]) => {
+        const interestsCount = info.interests.filter(id => answers[id] === true).length;
+        const aptitudesCount = info.aptitudes.filter(id => answers[id] === true).length;
+        const total = interestsCount + aptitudesCount;
+        const percentage = Math.round((total / 14) * 100);
+
+        chasideScores[letter] = {
+          letter,
+          name: info.name,
+          interests: interestsCount,
+          aptitudes: aptitudesCount,
+          total,
+          percentage
+        };
+      });
+
+      // Calcular proyección de éxito en las 7 áreas institucionales
+      const areaPredictions = INSTITUTIONAL_AREAS.map(area => {
+        let weightedSum = 0;
+        Object.entries(area.weights).forEach(([letter, weight]) => {
+          weightedSum += (chasideScores[letter]?.percentage || 0) * weight;
+        });
+
+        // Bonificación por orden jerárquico elegido por el alumno
+        const rankIndex = (hierarchicalChoices || []).indexOf(area.id);
+        const rankBonus = rankIndex === 0 ? 8 : rankIndex === 1 ? 5 : rankIndex === 2 ? 2 : 0;
+        const successRate = Math.min(99, Math.max(35, Math.round(weightedSum + rankBonus)));
+
+        return {
+          areaId: area.id,
+          areaName: area.name,
+          successRate,
+          rankIndex
+        };
+      });
+
+      // Ordenar de mayor a menor tasa de éxito
+      areaPredictions.sort((a, b) => b.successRate - a.successRate);
+
+      const bestMatch = areaPredictions[0];
+      const assignedArea = bestMatch.areaName;
+
+      // Asignación automática a grupos de 30 alumnos
+      const studentsInSameArea = allStudents.filter(s => s.assignedArea === assignedArea);
+      const groupCounts = {};
+      studentsInSameArea.forEach(s => {
+        const g = s.assignedGroup || 'Grupo 1';
+        groupCounts[g] = (groupCounts[g] || 0) + 1;
+      });
+
+      let groupNumber = 1;
+      while ((groupCounts[`Grupo ${groupNumber}`] || 0) >= GROUP_CAPACITY) {
+        groupNumber++;
+      }
+      const assignedGroup = `Grupo ${groupNumber}`;
+
+      return {
+        chasideScores,
+        areaPredictions,
+        bestMatchArea: bestMatch.areaName,
+        bestMatchRate: bestMatch.successRate,
+        assignedArea,
+        assignedGroup
+      };
+    }
+
+    async function finishTestAndSave() {
+      const evaluation = evaluateChasideAndClassify(testState.answers, testState.hierarchicalChoices);
+      const record = {
+        id: testState.folio,
+        folio: testState.folio.toUpperCase(),
+        name: testState.name.toUpperCase(),
+        gradeGroup: testState.gradeGroup.toUpperCase(),
+        email: testState.email.toLowerCase(),
+        hierarchicalChoices: testState.hierarchicalChoices,
+        chasideScores: evaluation.chasideScores,
+        areaPredictions: evaluation.areaPredictions,
+        bestMatchArea: evaluation.bestMatchArea,
+        bestMatchRate: evaluation.bestMatchRate,
+        assignedArea: evaluation.assignedArea,
+        assignedGroup: evaluation.assignedGroup,
+        createdAt: Date.now(),
+        dateFormatted: new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' })
+      };
+
+      const savedToCloud = await persistStudentRecord(record);
+      if (!savedToCloud) return;
+
+      window.currentStudentRecord = record;
+
+      document.getElementById('result-folio-display').innerText = record.folio;
+      renderStudentSummaryCard(record, 'student-result-summary-card');
+      goToTestStep(4);
+      showToast("¡Resultados guardados en la nube! Ya puedes descargar tu hoja membretada.", "success");
+    }
+
+    function buildDetailedVocationalExplanation(record) {
+      const sortedLetters = Object.values(record.chasideScores).sort((a, b) => b.percentage - a.percentage);
+      const top1 = sortedLetters[0];
+      const top2 = sortedLetters[1];
+      const top3 = sortedLetters[2];
+
+      const bestAreaObj = INSTITUTIONAL_AREAS.find(a => a.name === record.bestMatchArea) || INSTITUTIONAL_AREAS[0];
+      const weightLetters = Object.entries(bestAreaObj.weights)
+        .sort((a, b) => b[1] - a[1])
+        .map(([letter, w]) => `<strong>${letter} - ${CHASIDE_KEY[letter].name}</strong> (${Math.round(w * 100)}% de afinidad clave, donde obtuviste ${record.chasideScores[letter]?.percentage || 0}%)`);
+
+      const rankPos = (record.hierarchicalChoices || []).indexOf(record.bestMatchArea);
+      let hierarchyNarrative = '';
+      if (rankPos === 0) {
+        hierarchyNarrative = `Además, existe una <strong>congruencia total</strong> con tus intereses declarados, ya que seleccionaste <strong>${escapeHTML(record.bestMatchArea)}</strong> como tu <strong>1° opción jerárquica</strong>, confirmando que lo que más te atrae coincide con tus capacidades naturales.`;
+      } else if (rankPos === 1 || rankPos === 2) {
+        hierarchyNarrative = `Asimismo, esta área formó parte de tu selección jerárquica personal (<strong>${rankPos + 1}° opción elegida</strong>), pero tus respuestas psicométricas demostraron que posees un potencial aún mayor en sus competencias fundamentales en comparación con otras alternativas.`;
+      } else {
+        hierarchyNarrative = `Aunque no figuró entre tus 3 elecciones iniciales (${escapeHTML((record.hierarchicalChoices || []).join(', '))}), el análisis integral de tus 98 respuestas revela que tus aptitudes naturales e intereses inconscientes se alinean con mayor solidez hacia <strong>${escapeHTML(record.bestMatchArea)}</strong>, brindándote una ventaja competitiva sobresaliente.`;
+      }
+
+      const interestVsAptitude = (sc) => {
+        const intPct = Math.round((sc.interests / 10) * 100);
+        const aptPct = Math.round((sc.aptitudes / 4) * 100);
+        if (aptPct >= intPct) {
+          return `destacando especialmente tu <strong>aptitud natural (${sc.aptitudes}/4)</strong> respaldada por un sólido interés (${sc.interests}/10)`;
+        }
+        return `impulsado por un fuerte <strong>interés vocacional (${sc.interests}/10)</strong> acompañado de capacidad de desarrollo (${sc.aptitudes}/4)`;
+      };
+
+      return {
+        top1,
+        top2,
+        top3,
+        whyBestArea: `Tu mayor índice de éxito proyectado se ubica en <strong>${escapeHTML(record.bestMatchArea)} (${record.bestMatchRate}%)</strong> debido a que esta especialidad exige dominio en ${weightLetters.join(', ')}. ${hierarchyNarrative}`,
+        dimensionsAnalysis: `Tus tres dimensiones vocacionales predominantes son: <strong>1) ${top1.letter} - ${top1.name} (${top1.percentage}%)</strong>, ${interestVsAptitude(top1)}, lo cual se refleja en <em>${CHASIDE_KEY[top1.letter].description.toLowerCase()}</em>; <strong>2) ${top2.letter} - ${top2.name} (${top2.percentage}%)</strong>, aportando <em>${CHASIDE_KEY[top2.letter].description.toLowerCase()}</em>; y <strong>3) ${top3.letter} - ${top3.name} (${top3.percentage}%)</strong> como soporte complementario.`,
+        plainSummary: `De acuerdo con el instrumento psicométrico CHASIDE, el estudiante alcanza su mayor índice de éxito proyectado en ${record.bestMatchArea} (${record.bestMatchRate}%), sustentado en sus puntajes sobresalientes en ${top1.letter} - ${top1.name} (${top1.percentage}%, con ${top1.interests}/10 en intereses y ${top1.aptitudes}/4 en aptitudes) y ${top2.letter} - ${top2.name} (${top2.percentage}%, con ${top2.interests}/10 en intereses y ${top2.aptitudes}/4 en aptitudes). Sus capacidades dominantes abarcan ${CHASIDE_KEY[top1.letter].description.toLowerCase()} Complementado con ${CHASIDE_KEY[top2.letter].description.toLowerCase()}`
+      };
+    }
+
+    function renderStudentSummaryCard(record, containerId) {
+      const container = document.getElementById(containerId);
+      if (!container || !record) return;
+
+      const explanation = buildDetailedVocationalExplanation(record);
+      const predictions = record.areaPredictions || [];
+
+      container.innerHTML = `
+        <!-- Encabezado del Perfil Vocacional del Alumno (Sin mostrar asignación interna de grupo) -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-azul-700">Diagnóstico Vocacional Individual</span>
+            <h4 class="text-xl font-extrabold text-azul-950">${escapeHTML((record.name || '').toUpperCase())}</h4>
+            <p class="text-xs text-slate-500">${escapeHTML((record.gradeGroup || '').toUpperCase())} • ${escapeHTML((record.email || '').toLowerCase())}</p>
+          </div>
+          <div class="px-5 py-3 rounded-2xl bg-gradient-to-r from-azul-950 to-azul-800 text-white shadow-md">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-dorado-300 block">Área con Mayor Tasa de Éxito</span>
+            <span class="text-base font-extrabold">${escapeHTML(record.bestMatchArea)} (${record.bestMatchRate}%)</span>
+          </div>
+        </div>
+
+        <!-- Aviso informativo de publicación posterior de grupos -->
+        <div class="p-4 rounded-2xl bg-azul-50 border border-azul-200 flex items-start gap-3">
+          <i class="fa-solid fa-circle-info text-azul-800 text-lg mt-0.5 shrink-0"></i>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <strong>Información sobre ubicación académica:</strong> En esta hoja se presentan exclusivamente tus resultados psicométricos y las áreas donde proyectas mayor éxito profesional. La asignación oficial de grupo y salón será publicada posteriormente por la Coordinación Académica.
+          </p>
+        </div>
+
+        <!-- Dos Gráficas Completas: Dimensiones CHASIDE + Ranking de las 7 Áreas -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <!-- Gráfica 1: 7 Dimensiones CHASIDE -->
+          <div class="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h5 class="text-sm font-extrabold text-azul-950 flex items-center gap-2">
+                <i class="fa-solid fa-chart-column text-azul-700"></i>
+                <span>Gráfica de Dimensiones CHASIDE</span>
+              </h5>
+              <span class="text-[11px] font-bold text-slate-400">Intereses + Aptitudes</span>
+            </div>
+            <div class="space-y-3">
+              ${['C', 'H', 'A', 'S', 'I', 'D', 'E'].map(letter => {
+                const item = record.chasideScores[letter];
+                const isTop = letter === explanation.top1.letter || letter === explanation.top2.letter;
+                return `
+                  <div class="space-y-1">
+                    <div class="flex justify-between text-xs font-bold">
+                      <span class="${isTop ? 'text-azul-950 font-extrabold' : 'text-slate-700'}">
+                        <strong class="text-azul-900">${letter}</strong> - ${item.name}
+                      </span>
+                      <span class="font-mono text-azul-950">${item.percentage}% <span class="text-[10px] text-slate-500 font-normal">(Int: ${item.interests}/10 | Apt: ${item.aptitudes}/4)</span></span>
+                    </div>
+                    <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden p-0.5">
+                      <div class="h-full rounded-full ${isTop ? 'bg-gradient-to-r from-azul-950 via-azul-800 to-dorado-500' : 'bg-gradient-to-r from-azul-800 to-azul-500'}" style="width: ${item.percentage}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Gráfica 2: Tasa de Éxito en las 7 Áreas de Especialización -->
+          <div class="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h5 class="text-sm font-extrabold text-azul-950 flex items-center gap-2">
+                <i class="fa-solid fa-ranking-star text-dorado-600"></i>
+                <span>Proyección de Éxito en las 7 Áreas</span>
+              </h5>
+              <span class="text-[11px] font-bold text-slate-400">Ordenadas por compatibilidad</span>
+            </div>
+            <div class="space-y-3">
+              ${predictions.map((ap, idx) => {
+                const prefIdx = (record.hierarchicalChoices || []).indexOf(ap.areaName);
+                const prefBadge = prefIdx !== -1
+                  ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-dorado-100 text-dorado-800 text-[10px] font-extrabold">${prefIdx + 1}° elegida</span>`
+                  : '';
+                return `
+                  <div class="space-y-1">
+                    <div class="flex justify-between items-center text-xs font-bold gap-2">
+                      <span class="${idx === 0 ? 'text-azul-950 font-extrabold' : 'text-slate-700'} truncate">
+                        ${idx + 1}. ${escapeHTML(ap.areaName)}${prefBadge}
+                      </span>
+                      <span class="font-mono font-extrabold ${idx === 0 ? 'text-azul-900' : 'text-slate-600'} shrink-0">${ap.successRate}%</span>
+                    </div>
+                    <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden p-0.5">
+                      <div class="h-full rounded-full ${idx === 0 ? 'bg-gradient-to-r from-azul-950 to-dorado-500' : idx === 1 ? 'bg-azul-700' : 'bg-slate-400'}" style="width: ${ap.successRate}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- Explicación Detallada del Porqué de sus Resultados -->
+        <div class="rounded-2xl bg-gradient-to-br from-azul-50 via-white to-dorado-50/40 border border-azul-900/15 p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-3 border-b border-azul-900/10 pb-3">
+            <div class="w-9 h-9 rounded-xl bg-azul-900 text-dorado-300 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-brain"></i>
+            </div>
+            <div>
+              <h5 class="text-sm sm:text-base font-extrabold text-azul-950">¿Por qué obtuviste estos resultados?</h5>
+              <p class="text-xs text-slate-500">Interpretación personalizada de tus intereses, aptitudes y jerarquía vocacional</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <div class="p-4 rounded-xl bg-white border border-slate-200/80 space-y-1.5">
+              <p class="font-extrabold text-azul-950 flex items-center gap-2">
+                <i class="fa-solid fa-bullseye text-azul-700"></i>
+                <span>1. Fundamento de tu Área de Mayor Éxito</span>
+              </p>
+              <p>${explanation.whyBestArea}</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-white border border-slate-200/80 space-y-1.5">
+              <p class="font-extrabold text-azul-950 flex items-center gap-2">
+                <i class="fa-solid fa-layer-group text-dorado-600"></i>
+                <span>2. Balance entre Intereses y Aptitudes</span>
+              </p>
+              <p>${explanation.dimensionsAnalysis}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. CONSULTA Y RECUPERACIÓN POR FOLIO (ALUMNO)
+    // =========================================================================
+    window.handleFolioLookup = function(e) {
+      e.preventDefault();
+      let rawFolio = document.getElementById('lookup-folio-input').value.trim().toUpperCase();
+      // Normalizar si el alumno omitió guiones (ej. CH261234 -> CH-26-1234)
+      if (/^CH\d{6}$/.test(rawFolio)) {
+        rawFolio = `${rawFolio.slice(0, 2)}-${rawFolio.slice(2, 4)}-${rawFolio.slice(4)}`;
+      }
+      const resultContainer = document.getElementById('lookup-result-container');
+
+      const found = allStudents.find(s => s.folio.toUpperCase() === rawFolio);
+      if (!found) {
+        resultContainer.classList.add('hidden');
+        showToast(`No se encontró ningún expediente con el folio "${rawFolio}". Verifica que esté bien escrito.`, "error");
+        return;
+      }
+
+      window.currentStudentRecord = found;
+      resultContainer.classList.remove('hidden');
+      resultContainer.innerHTML = `
+        <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-azul-950 text-white p-5 rounded-2xl">
+            <div>
+              <span class="text-[11px] uppercase tracking-widest text-dorado-300 font-bold">Expediente Localizado • Folio ${escapeHTML((found.folio || '').toUpperCase())}</span>
+              <h3 class="text-xl font-extrabold">${escapeHTML((found.name || '').toUpperCase())}</h3>
+              <p class="text-xs text-azul-200">Evaluado el ${escapeHTML(found.dateFormatted)}</p>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5">
+              <button onclick="downloadStudentCertificatePDF(window.currentStudentRecord)"
+                      class="px-5 py-3 rounded-xl bg-dorado-500 hover:bg-dorado-400 text-azul-950 text-xs font-extrabold flex items-center gap-2 shadow-lg transition-colors">
+                <i class="fa-solid fa-file-pdf"></i>
+                <span>Descargar Hoja Membretada</span>
+              </button>
+              <button onclick="openCertificateModal(window.currentStudentRecord, false)"
+                      class="px-4 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center gap-2 transition-colors">
+                <i class="fa-solid fa-eye"></i>
+                <span>Vista Previa</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="lookup-summary-inner" class="space-y-6"></div>
+        </div>
+      `;
+
+      renderStudentSummaryCard(found, 'lookup-summary-inner');
+      showToast("Expediente recuperado exitosamente.", "success");
+    };
+
+    // =========================================================================
+    // 9. PANEL DE CONTROL TOTAL DEL ADMINISTRADOR
+    // =========================================================================
+    window.handleAdminLogin = function(e) {
+      e.preventDefault();
+      const pin = document.getElementById('admin-pin-input').value.trim();
+      if (pin === '2026' || pin.toLowerCase() === 'admin2026') {
+        isAdminAuthenticated = true;
+        document.getElementById('admin-login-gate').classList.add('hidden');
+        document.getElementById('admin-dashboard-content').classList.remove('hidden');
+        refreshAdminDashboard();
+        showToast("Bienvenido al Panel Administrativo Institucional.", "success");
+      } else {
+        showToast("Clave de acceso incorrecta. Intenta nuevamente.", "error");
+      }
+    };
+
+    window.logoutAdmin = function() {
+      isAdminAuthenticated = false;
+      document.getElementById('admin-pin-input').value = '';
+      document.getElementById('admin-dashboard-content').classList.add('hidden');
+      document.getElementById('admin-login-gate').classList.remove('hidden');
+    };
+
+    function refreshAllViews() {
+      if (isAdminAuthenticated) {
+        refreshAdminDashboard();
+      }
+    }
+
+    function refreshAdminDashboard() {
+      // 1. Actualizar KPIs
+      document.getElementById('kpi-total-students').innerText = allStudents.length;
+
+      if (allStudents.length > 0) {
+        const areaCounts = {};
+        let sumRate = 0;
+        const uniqueGroupKeys = new Set();
+
+        allStudents.forEach(s => {
+          areaCounts[s.assignedArea] = (areaCounts[s.assignedArea] || 0) + 1;
+          sumRate += (s.bestMatchRate || 0);
+          uniqueGroupKeys.add(`${s.assignedArea}::${s.assignedGroup}`);
+        });
+
+        const topAreaEntry = Object.entries(areaCounts).sort((a, b) => b[1] - a[1])[0];
+        document.getElementById('kpi-top-area').innerText = topAreaEntry[0];
+        document.getElementById('kpi-top-area-count').innerText = `${topAreaEntry[1]} alumnos asignados`;
+        document.getElementById('kpi-active-groups').innerText = uniqueGroupKeys.size;
+        document.getElementById('kpi-avg-success').innerText = `${Math.round(sumRate / allStudents.length)}%`;
+      } else {
+        document.getElementById('kpi-top-area').innerText = "Sin registros";
+        document.getElementById('kpi-top-area-count').innerText = "0 alumnos clasificados";
+        document.getElementById('kpi-active-groups').innerText = "0";
+        document.getElementById('kpi-avg-success').innerText = "0%";
+      }
+
+      // 2. Renderizar ocupación de salones por Área (30 alumnos por grupo)
+      const groupsContainer = document.getElementById('admin-groups-overview');
+      groupsContainer.innerHTML = INSTITUTIONAL_AREAS.map(area => {
+        const studentsInArea = allStudents.filter(s => s.assignedArea === area.id);
+        // Agrupar por salón
+        const groupMap = {};
+        studentsInArea.forEach(s => {
+          const g = s.assignedGroup || 'Grupo 1';
+          groupMap[g] = (groupMap[g] || 0) + 1;
+        });
+
+        const groupEntries = Object.entries(groupMap).sort((a, b) => a[0].localeCompare(b[0]));
+
+        return `
+          <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg text-white flex items-center justify-center text-xs" style="background-color: ${area.color};">
+                  <i class="fa-solid ${area.icon}"></i>
+                </span>
+                <h4 class="text-xs font-extrabold text-azul-950 leading-tight">${area.name}</h4>
+              </div>
+              <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-azul-50 text-azul-900">${studentsInArea.length} tot.</span>
+            </div>
+
+            <div class="space-y-2">
+              ${groupEntries.length === 0
+                ? `<p class="text-[11px] text-slate-400 italic">Grupo 1 disponible (0 / 30 alumnos)</p>`
+                : groupEntries.map(([gName, count]) => {
+                    const pct = Math.min(100, Math.round((count / GROUP_CAPACITY) * 100));
+                    const isFull = count >= GROUP_CAPACITY;
+                    return `
+                      <div class="space-y-1">
+                        <div class="flex justify-between text-[11px] font-bold">
+                          <span class="text-slate-700">${gName}</span>
+                          <span class="${isFull ? 'text-red-600' : 'text-azul-900'}">${count} / ${GROUP_CAPACITY} alumnos</span>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                          <div class="h-full rounded-full ${isFull ? 'bg-red-600' : 'bg-azul-900'}" style="width: ${pct}%"></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 3. Renderizar tabla de alumnos
+      renderAdminTable();
+    }
+
+    window.renderAdminTable = function() {
+      const searchQuery = (document.getElementById('admin-search-input')?.value || '').toLowerCase().trim();
+      const areaFilter = document.getElementById('admin-filter-area')?.value || 'ALL';
+      const tbody = document.getElementById('admin-students-tbody');
+      if (!tbody) return;
+
+      const filtered = allStudents.filter(s => {
+        const matchesArea = areaFilter === 'ALL' || s.assignedArea === areaFilter;
+        const matchesSearch = !searchQuery ||
+          (s.name || '').toLowerCase().includes(searchQuery) ||
+          (s.folio || '').toLowerCase().includes(searchQuery) ||
+          (s.email || '').toLowerCase().includes(searchQuery) ||
+          (s.assignedGroup || '').toLowerCase().includes(searchQuery);
+        return matchesArea && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-12 text-center text-slate-500">
+              <i class="fa-solid fa-folder-open text-3xl text-slate-300 mb-2 block"></i>
+              No se encontraron expedientes de alumnos con los criterios actuales.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(s => `
+        <tr class="hover:bg-azul-50/50 transition-colors">
+          <td class="py-3.5 px-4 align-top">
+            <span class="inline-block font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg bg-azul-950 text-dorado-300">
+              ${escapeHTML((s.folio || '').toUpperCase())}
+            </span>
+            <p class="text-[11px] text-slate-500 mt-1">${escapeHTML(s.dateFormatted || '')}</p>
+          </td>
+
+          <td class="py-3.5 px-4 align-top">
+            <p class="font-extrabold text-slate-900">${escapeHTML((s.name || '').toUpperCase())}</p>
+            <p class="text-xs text-slate-600">${escapeHTML((s.gradeGroup || '').toUpperCase())}</p>
+            <p class="text-[11px] text-azul-800">${escapeHTML((s.email || '').toLowerCase())}</p>
+          </td>
+
+          <td class="py-3.5 px-4 align-top">
+            <ol class="text-xs space-y-0.5 text-slate-700">
+              ${(s.hierarchicalChoices || []).map((c, idx) => `
+                <li><strong class="text-azul-900">${idx + 1}°:</strong> ${escapeHTML(c)}</li>
+              `).join('')}
+            </ol>
+          </td>
+
+          <td class="py-3.5 px-4 align-top">
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-azul-100 text-azul-950 text-xs font-extrabold border border-azul-300">
+              ${escapeHTML(s.assignedArea)}
+            </span>
+            <div class="mt-1.5 flex items-center gap-1.5">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-azul-900 text-white text-[11px] font-bold">
+                <i class="fa-solid fa-door-open text-dorado-300 text-[10px]"></i>
+                ${escapeHTML(s.assignedGroup)}
+              </span>
+              <span class="text-[11px] font-bold text-emerald-700">${s.bestMatchRate}% éxito</span>
+            </div>
+          </td>
+
+          <td class="py-3.5 px-4 align-top">
+            <div class="flex flex-wrap items-center justify-center gap-1.5">
+              <button onclick="openAdminDeepReportModal('${s.id}')"
+                      class="px-3 py-2 rounded-xl bg-dorado-500 hover:bg-dorado-400 text-azul-950 text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition-colors"
+                      title="Ver Resultados a Profundidad y Ubicación">
+                <i class="fa-solid fa-microscope"></i>
+                <span>Profundidad</span>
+              </button>
+
+              <button onclick="downloadAdminCertificatePDF('${s.id}')"
+                      class="px-3 py-2 rounded-xl bg-azul-900 hover:bg-azul-950 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors"
+                      title="Descargar Constancia Oficial con Salón Asignado">
+                <i class="fa-solid fa-file-pdf text-dorado-300"></i>
+                <span>Constancia</span>
+              </button>
+
+              <button onclick="previewAdminCertificate('${s.id}')"
+                      class="p-2 rounded-xl bg-azul-100 hover:bg-azul-200 text-azul-950 text-xs font-bold transition-colors"
+                      title="Vista Previa Hoja Membretada">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+
+              <button onclick="openEditModal('${s.id}')"
+                      class="p-2 rounded-xl bg-slate-100 hover:bg-azul-100 text-slate-700 hover:text-azul-900 text-xs font-bold transition-colors"
+                      title="Editar Datos o Reasignar Salón/Grupo">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+
+              <button onclick="promptDeleteStudent('${s.id}')"
+                      class="p-2 rounded-xl bg-slate-100 hover:bg-red-100 text-slate-700 hover:text-red-700 text-xs font-bold transition-colors"
+                      title="Eliminar Registro">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    };
+
+    // =========================================================================
+    // VISOR DE RESULTADOS A PROFUNDIDAD DEL ADMINISTRADOR
+    // =========================================================================
+    window.openAdminDeepReportModal = function(studentId) {
+      const student = allStudents.find(s => s.id === studentId);
+      if (!student) return;
+
+      document.getElementById('deep-report-student-name').innerText = (student.name || '').toUpperCase();
+      document.getElementById('deep-report-student-meta').innerText =
+        `Folio: ${student.folio} • Procedencia: ${student.gradeGroup} • Correo: ${student.email} • Evaluado: ${student.dateFormatted}`;
+
+      document.getElementById('deep-report-btn-constancia').onclick = () => downloadAdminCertificatePDF(student.id);
+      document.getElementById('deep-report-btn-edit').onclick = () => {
+        closeAdminDeepReportModal();
+        openEditModal(student.id);
+      };
+
+      const explanation = buildDetailedVocationalExplanation(student);
+      const sameGroupCount = allStudents.filter(
+        s => s.assignedArea === student.assignedArea && s.assignedGroup === student.assignedGroup
+      ).length;
+
+      const sortedChaside = Object.values(student.chasideScores).sort((a, b) => b.percentage - a.percentage);
+
+      const body = document.getElementById('admin-deep-report-body');
+      body.innerHTML = `
+        <!-- 1. Dictamen Oficial de Asignación (Exclusivo Administrador) -->
+        <div class="rounded-2xl bg-gradient-to-r from-azul-950 via-azul-900 to-azul-800 text-white p-5 sm:p-6 shadow-lg border border-dorado-400/50">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3 mb-4">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-dorado-300 flex items-center gap-2">
+              <i class="fa-solid fa-door-open"></i>
+              <span>Dictamen Oficial de Ubicación y Salón Asignado</span>
+            </span>
+            <span class="px-3 py-1 rounded-full bg-white/10 text-xs font-bold text-azul-100">
+              Ocupación del salón: <strong class="text-dorado-300">${sameGroupCount} / ${GROUP_CAPACITY} alumnos</strong>
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="p-3.5 rounded-xl bg-white/10">
+              <span class="text-[11px] text-azul-200 block">Capacitación / Área Asignada</span>
+              <strong class="text-base font-extrabold text-white">${escapeHTML(student.assignedArea)}</strong>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/10 border border-dorado-400/40">
+              <span class="text-[11px] text-azul-200 block">Salón / Grupo Asignado</span>
+              <strong class="text-lg font-extrabold text-dorado-300">${escapeHTML(student.assignedGroup)}</strong>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/10">
+              <span class="text-[11px] text-azul-200 block">Índice de Éxito Proyectado</span>
+              <strong class="text-lg font-extrabold text-emerald-300">${student.bestMatchRate}%</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Auditoría Psicométrica Detallada CHASIDE (7 Dimensiones) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-base font-extrabold text-azul-950 flex items-center gap-2">
+              <i class="fa-solid fa-table-list text-azul-800"></i>
+              <span>Desglose Psicométrico Completo CHASIDE (Intereses vs. Aptitudes)</span>
+            </h4>
+            <span class="text-xs text-slate-500">Ordenado de mayor a menor dominio</span>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 uppercase font-extrabold">
+                  <th class="py-2.5 px-3">Dimensión</th>
+                  <th class="py-2.5 px-3 text-center">Intereses (10)</th>
+                  <th class="py-2.5 px-3 text-center">Aptitudes (4)</th>
+                  <th class="py-2.5 px-3 text-center">Total (14)</th>
+                  <th class="py-2.5 px-3">Porcentaje</th>
+                  <th class="py-2.5 px-3">Nivel</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                ${sortedChaside.map(sc => {
+                  const levelBadge = sc.percentage >= 70
+                    ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold">Alto</span>'
+                    : sc.percentage >= 45
+                      ? '<span class="px-2 py-0.5 rounded bg-azul-100 text-azul-900 font-bold">Medio</span>'
+                      : '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">Bajo</span>';
+                  return `
+                    <tr>
+                      <td class="py-2.5 px-3 font-bold text-slate-800"><strong class="text-azul-900">${sc.letter}</strong> - ${sc.name}</td>
+                      <td class="py-2.5 px-3 text-center font-mono">${sc.interests} / 10</td>
+                      <td class="py-2.5 px-3 text-center font-mono">${sc.aptitudes} / 4</td>
+                      <td class="py-2.5 px-3 text-center font-mono font-bold">${sc.total} / 14</td>
+                      <td class="py-2.5 px-3 w-44">
+                        <div class="flex items-center gap-2">
+                          <div class="flex-grow h-2 rounded-full bg-slate-100 overflow-hidden">
+                            <div class="h-full bg-azul-900" style="width: ${sc.percentage}%"></div>
+                          </div>
+                          <span class="font-mono font-bold text-azul-950 w-9 text-right">${sc.percentage}%</span>
+                        </div>
+                      </td>
+                      <td class="py-2.5 px-3">${levelBadge}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 3. Matriz de Clasificación en las 7 Áreas y Concordancia con Preferencias -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3.5 shadow-sm">
+            <h4 class="text-sm font-extrabold text-azul-950 flex items-center gap-2">
+              <i class="fa-solid fa-ranking-star text-dorado-600"></i>
+              <span>Tasa de Éxito en las 7 Áreas de Capacitación</span>
+            </h4>
+            <div class="space-y-2.5">
+              ${(student.areaPredictions || []).map((ap, i) => {
+                const isAssigned = ap.areaName === student.assignedArea;
+                return `
+                  <div class="p-2.5 rounded-xl ${isAssigned ? 'bg-azul-50 border border-azul-300' : 'bg-slate-50'}">
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                      <span class="text-azul-950">
+                        ${i + 1}. ${escapeHTML(ap.areaName)}
+                        ${isAssigned ? '<span class="ml-1.5 px-2 py-0.5 rounded bg-azul-900 text-dorado-300 text-[10px]">ASIGNADA</span>' : ''}
+                      </span>
+                      <span class="font-mono font-extrabold text-azul-900">${ap.successRate}%</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                      <div class="h-full ${isAssigned ? 'bg-azul-900' : 'bg-slate-500'}" style="width: ${ap.successRate}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-sm flex flex-col justify-between">
+            <div class="space-y-3">
+              <h4 class="text-sm font-extrabold text-azul-950 flex items-center gap-2">
+                <i class="fa-solid fa-clipboard-check text-azul-800"></i>
+                <span>Jerarquía Declarada vs. Diagnóstico Técnico</span>
+              </h4>
+              <div class="space-y-1.5">
+                ${(student.hierarchicalChoices || []).map((c, idx) => `
+                  <div class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+                    <span class="font-extrabold text-azul-900">${idx + 1}° Opción del Alumno</span>
+                    <span class="font-bold text-slate-800">${escapeHTML(c)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-azul-50 border border-azul-200 text-xs text-slate-700 leading-relaxed space-y-1.5">
+              <p class="font-extrabold text-azul-950">Dictamen Psicopedagógico Completo:</p>
+              <p>${explanation.whyBestArea}</p>
+              <p>${explanation.dimensionsAnalysis}</p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const modal = document.getElementById('admin-deep-report-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeAdminDeepReportModal = function() {
+      const modal = document.getElementById('admin-deep-report-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    // Edición y Reasignación Manual de Alumno
+    window.openEditModal = function(studentId) {
+      const student = allStudents.find(s => s.id === studentId);
+      if (!student) return;
+
+      document.getElementById('edit-student-id').value = student.id;
+      document.getElementById('edit-folio').value = (student.folio || '').toUpperCase();
+      document.getElementById('edit-name').value = (student.name || '').toUpperCase();
+      document.getElementById('edit-grade').value = (student.gradeGroup || '').toUpperCase();
+      document.getElementById('edit-email').value = (student.email || '').toLowerCase();
+      document.getElementById('edit-assigned-area').value = student.assignedArea;
+
+      // Poblar dinámicamente las opciones de Salón/Grupo asegurando soporte para más de 5 grupos
+      const groupSelect = document.getElementById('edit-assigned-group');
+      const currentGroupNum = parseInt((student.assignedGroup || 'Grupo 1').replace(/\D/g, ''), 10) || 1;
+      const maxExistingGroup = allStudents.reduce((max, s) => {
+        const n = parseInt((s.assignedGroup || 'Grupo 1').replace(/\D/g, ''), 10) || 1;
+        return Math.max(max, n);
+      }, 6);
+      const totalOptions = Math.max(8, currentGroupNum + 1, maxExistingGroup + 1);
+      const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+      groupSelect.innerHTML = Array.from({ length: totalOptions }, (_, idx) => {
+        const num = idx + 1;
+        const salonLetter = letters[idx] || num;
+        return `<option value="Grupo ${num}">Grupo ${num} (Salón ${salonLetter})</option>`;
+      }).join('');
+
+      groupSelect.value = student.assignedGroup || 'Grupo 1';
+
+      const modal = document.getElementById('edit-student-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeEditModal = function() {
+      const modal = document.getElementById('edit-student-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.saveStudentEdits = async function(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-student-id').value;
+      const updatedFields = {
+        name: document.getElementById('edit-name').value.trim().toUpperCase(),
+        gradeGroup: document.getElementById('edit-grade').value.trim().toUpperCase(),
+        email: document.getElementById('edit-email').value.trim().toLowerCase(),
+        assignedArea: document.getElementById('edit-assigned-area').value,
+        assignedGroup: document.getElementById('edit-assigned-group').value
+      };
+
+      const updatedInCloud = await updateStudentRecord(id, updatedFields);
+      if (!updatedInCloud) return;
+
+      closeEditModal();
+      showToast("Expediente y asignación de salón guardados en la nube. La constancia reflejará los cambios.", "success");
+    };
+
+    window.promptDeleteStudent = function(studentId) {
+      const student = allStudents.find(s => s.id === studentId);
+      if (!student) return;
+      pendingDeleteId = studentId;
+      document.getElementById('delete-modal-desc').innerText =
+        `Se eliminará permanentemente el expediente de ${(student.name || '').toUpperCase()} (${student.folio}) y se liberará su lugar en ${student.assignedGroup}.`;
+      const modal = document.getElementById('delete-confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeDeleteModal = function() {
+      pendingDeleteId = null;
+      const modal = document.getElementById('delete-confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.exportAdminCSV = function() {
+      if (allStudents.length === 0) {
+        showToast("No hay registros de alumnos para exportar.", "info");
+        return;
+      }
+      const headers = ["Folio", "Nombre", "Grado_Grupo_Origen", "Correo", "1ra_Opcion", "2da_Opcion", "3ra_Opcion", "Area_Asignada", "Salon_Grupo_Asignado", "Indice_Exito_Pct"];
+      const rows = allStudents.map(s => [
+        (s.folio || '').toUpperCase(),
+        `"${(s.name || '').toUpperCase()}"`,
+        `"${(s.gradeGroup || '').toUpperCase()}"`,
+        (s.email || '').toLowerCase(),
+        `"${(s.hierarchicalChoices?.[0] || '').toUpperCase()}"`,
+        `"${(s.hierarchicalChoices?.[1] || '').toUpperCase()}"`,
+        `"${(s.hierarchicalChoices?.[2] || '').toUpperCase()}"`,
+        `"${(s.assignedArea || '').toUpperCase()}"`,
+        `"${(s.assignedGroup || '').toUpperCase()}"`,
+        `${s.bestMatchRate}%`
+      ]);
+
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `Padron_Vocacional_CHASIDE_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast("Padrón CSV descargado correctamente.", "success");
+    };
+
+    // Cargar 15 alumnos de muestra para probar grupos y constancias
+    window.seedDemoStudents = async function() {
+      if (!navigator.onLine) {
+        showToast("Conéctate a internet para cargar los expedientes de muestra en la nube.", "error");
+        return;
+      }
+
+      const sampleNames = [
+        "Valeria Mendoza Ríos", "Carlos Eduardo Ortega Luna", "Camila Morales Vázquez",
+        "Diego Alejandro Soto Pérez", "Fernanda Jiménez Castro", "Mateo Hernández Ruiz",
+        "Renata Navarro Silva", "Sebastián Cruz Delgado", "Ximena Torres Aguilar",
+        "Emiliano Vargas Romero", "Mariana Gómez Paredes", "Santiago Díaz Flores",
+        "Regina Reyes Mendoza", "Leonardo Ramírez Ortiz", "Daniela Castillo Chávez"
+      ];
+
+      showToast("Guardando 15 expedientes de muestra en la nube...", "info");
+      let savedCount = 0;
+
+      for (let i = 0; i < sampleNames.length; i++) {
+        const answers = {};
+        CHASIDE_QUESTIONS.forEach(q => { answers[q.id] = Math.random() > 0.45; });
+
+        // Elegir 3 áreas aleatorias distintas
+        const shuffled = [...INSTITUTIONAL_AREAS].sort(() => 0.5 - Math.random());
+        const choices = shuffled.slice(0, 3).map(a => a.id);
+
+        const evalRes = evaluateChasideAndClassify(answers, choices);
+        const folio = generateMemorableFolio();
+
+        const rec = {
+          id: folio,
+          folio,
+          name: sampleNames[i].toUpperCase(),
+          gradeGroup: `2° SEMESTRE - GRUPO ${['A', 'B', 'C'][i % 3]}`,
+          email: `alumno${100 + i}@institucion.edu.mx`,
+          hierarchicalChoices: choices,
+          chasideScores: evalRes.chasideScores,
+          areaPredictions: evalRes.areaPredictions,
+          bestMatchArea: evalRes.bestMatchArea,
+          bestMatchRate: evalRes.bestMatchRate,
+          assignedArea: evalRes.assignedArea,
+          assignedGroup: evalRes.assignedGroup,
+          createdAt: Date.now() - (i * 60000),
+          dateFormatted: new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' })
+        };
+
+        const ok = await persistStudentRecord(rec);
+        if (!ok) break;
+        savedCount++;
+      }
+
+      if (savedCount > 0) {
+        showToast(`${savedCount} alumnos de muestra guardados en la nube y clasificados en grupos.`, "success");
+      }
+    };
+
+    // =========================================================================
+    // 10. GENERADOR DE HOJA MEMBRETADA OFICIAL (ALUMNO VS ADMINISTRADOR)
+    // =========================================================================
+    /**
+     * Genera el HTML de la hoja membretada tamaño Carta (816x1056px).
+     * @param {Object} student - Registro del alumno
+     * @param {boolean} isAdminVersion - Si es true, incluye el Salón/Grupo Asignado; si es false, lo omite estrictamente.
+     */
+    function buildLetterheadCertificateHTML(student, isAdminVersion = false) {
+      const explanation = buildDetailedVocationalExplanation(student);
+      const top1 = explanation.top1;
+      const top2 = explanation.top2;
+
+      // Generar barras SVG nítidas para CHASIDE (Azul Oscuro Institucional predominante)
+      const chasideOrder = ['C', 'H', 'A', 'S', 'I', 'D', 'E'];
+      const svgBars = chasideOrder.map((letter, idx) => {
+        const sc = student.chasideScores[letter];
+        const yPos = idx * 34 + 10;
+        const barWidth = Math.max(8, (sc.percentage / 100) * 195);
+        return `
+          <g transform="translate(0, ${yPos})">
+            <text x="0" y="15" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="800" fill="#0B1E3B">${letter}</text>
+            <text x="18" y="15" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5" font-weight="600" fill="#334155">${sc.name.slice(0, 22)}</text>
+            <rect x="155" y="4" width="195" height="14" rx="4" fill="#F1F5F9" />
+            <rect x="155" y="4" width="${barWidth}" height="14" rx="4" fill="${idx % 2 === 0 ? '#0B1E3B' : '#1A406B'}" />
+            <text x="358" y="15" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#0F172A">${sc.percentage}%</text>
+          </g>
+        `;
+      }).join('');
+
+      return `
+        <div style="width: 816px; height: 1050px; max-height: 1050px; overflow: hidden; padding: 36px 46px; background: #FFFFFF; color: #1E293B; font-family: 'Plus Jakarta Sans', sans-serif; position: relative; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #E2E8F0;">
+
+          <!-- Marco Superior Institucional Azul Oscuro y Dorado -->
+          <div>
+            <div style="height: 8px; background: linear-gradient(90deg, #061226 0%, #0B1E3B 55%, #1A406B 85%, #C59B27 100%); border-radius: 4px 4px 0 0;"></div>
+            <div style="height: 3px; background: #1A406B; margin-top: 2px;"></div>
+
+            <!-- Cabecera Membretada con Escudo Institucional (Sin recuadro y de mayor tamaño) -->
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 0 12px 0; border-bottom: 2.5px solid #0B1E3B;">
+              <div style="display: flex; align-items: center; gap: 18px;">
+                <div style="display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                  <img src="https://lh3.googleusercontent.com/d/1ao9olFJOvSPvgmeyLJhkD1P0Pmq_R3T2"
+                       crossorigin="anonymous"
+                       style="height: 92px; width: auto; max-width: 145px; object-fit: contain;"
+                       onerror="if(!this.dataset.r){this.dataset.r='1';this.src='https://drive.google.com/thumbnail?id=1ao9olFJOvSPvgmeyLJhkD1P0Pmq_R3T2&sz=w1000';}else{this.style.display='none'; this.nextElementSibling.style.display='block';}" />
+                  <svg style="display: none; width: 82px; height: 82px;" viewBox="0 0 64 64" fill="none">
+                    <path d="M32 4L8 14V30C8 46.5 18.2 58.6 32 62C45.8 58.6 56 46.5 56 30V14L32 4Z" fill="#0B1E3B" stroke="#C59B27" stroke-width="3"/>
+                    <path d="M22 27L32 21L42 27L32 33L22 27Z" fill="#D8A73E"/>
+                  </svg>
+                </div>
+
+                <div>
+                  <p style="margin: 0; font-size: 9.5px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; color: #1A406B;">
+                    Departamento de Orientación Vocacional y Psicopedagogía
+                  </p>
+                  <h1 style="margin: 3px 0; font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 800; color: #061226; letter-spacing: -0.2px;">
+                    ${isAdminVersion ? 'CONSTANCIA OFICIAL DE CLASIFICACIÓN Y ASIGNACIÓN' : 'HOJA OFICIAL DE EVALUACIÓN VOCACIONAL CHASIDE'}
+                  </h1>
+                  <p style="margin: 0; font-size: 10.5px; font-weight: 600; color: #475569;">
+                    Sistema Institucional de Capacitación para el Trabajo • Prueba Psicométrica CHASIDE
+                  </p>
+                </div>
+              </div>
+
+              <!-- Recuadro de Folio -->
+              <div style="text-align: right; background: #F0F5FA; border: 1.5px solid #0B1E3B; border-radius: 12px; padding: 8px 14px;">
+                <span style="display: block; font-size: 8.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #1A406B;">Folio de Registro</span>
+                <span style="display: block; font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 800; color: #061226; margin-top: 2px;">${escapeHTML(student.folio)}</span>
+                <span style="display: block; font-size: 9px; color: #64748B; margin-top: 2px;">${escapeHTML(student.dateFormatted)}</span>
+              </div>
+            </div>
+
+            <!-- Bloque de Datos Generales del Alumno -->
+            <div style="margin-top: 14px; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 12px; padding: 12px 18px;">
+              <p style="margin: 0 0 8px 0; font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.2px; color: #0B1E3B;">
+                I. Datos de Identificación del Estudiante
+              </p>
+              <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px 20px; font-size: 11.5px;">
+                <div>
+                  <span style="color: #64748B; font-weight: 600;">Nombre Completo:</span>
+                  <strong style="color: #0F172A; display: block; font-size: 13px; margin-top: 1px;">${escapeHTML((student.name || '').toUpperCase())}</strong>
+                </div>
+                <div>
+                  <span style="color: #64748B; font-weight: 600;">Grado y Grupo de Procedencia:</span>
+                  <strong style="color: #0F172A; display: block; font-size: 12.5px; margin-top: 1px;">${escapeHTML((student.gradeGroup || '').toUpperCase())}</strong>
+                </div>
+                <div>
+                  <span style="color: #64748B; font-weight: 600;">Correo Electrónico Institucional:</span>
+                  <strong style="color: #0B1E3B; display: block; font-size: 11.5px; margin-top: 1px;">${escapeHTML((student.email || '').toLowerCase())}</strong>
+                </div>
+                <div>
+                  <span style="color: #64748B; font-weight: 600;">Estatus de Evaluación:</span>
+                  <strong style="color: #15803D; display: block; font-size: 11.5px; margin-top: 1px;">COMPLETADA AL 100% (98 REACTIVOS)</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- BLOQUE EXCLUSIVO DEL ADMINISTRADOR: SALÓN Y GRUPO ASIGNADO -->
+            ${isAdminVersion ? `
+              <div style="margin-top: 12px; background: linear-gradient(135deg, #061226 0%, #0B1E3B 60%, #1A406B 100%); color: #FFFFFF; border-radius: 12px; padding: 12px 18px; border: 1.5px solid #C59B27;">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 6px; margin-bottom: 8px;">
+                  <span style="font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.2px; color: #E1EBF5;">
+                    Dictamen Oficial de Ubicación Académica (Uso Exclusivo Administrativo)
+                  </span>
+                  <span style="font-size: 9.5px; font-weight: 700; background: rgba(255,255,255,0.15); padding: 2px 8px; border-radius: 6px; color: #F7EED2;">
+                    Cupo Máx. 30 Alumnos / Salón
+                  </span>
+                </div>
+                <div style="display: grid; grid-template-columns: 1.4fr 1fr 0.8fr; gap: 12px;">
+                  <div>
+                    <span style="font-size: 9.5px; color: #C3D7EB; display: block;">Capacitación / Área Asignada:</span>
+                    <strong style="font-size: 14px; color: #FFFFFF;">${escapeHTML(student.assignedArea)}</strong>
+                  </div>
+                  <div>
+                    <span style="font-size: 9.5px; color: #C3D7EB; display: block;">Salón / Grupo Asignado:</span>
+                    <strong style="font-size: 15px; color: #E3C26C;">${escapeHTML(student.assignedGroup)}</strong>
+                  </div>
+                  <div>
+                    <span style="font-size: 9.5px; color: #C3D7EB; display: block;">Tasa de Éxito:</span>
+                    <strong style="font-size: 15px; color: #FFFFFF;">${student.bestMatchRate}%</strong>
+                  </div>
+                </div>
+              </div>
+            ` : `
+              <!-- BLOQUE PARA EL ALUMNO (SIN REVELAR SALÓN/GRUPO ASIGNADO) -->
+              <div style="margin-top: 12px; background: #F0F5FA; border: 1.5px solid #1A406B; border-radius: 12px; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <span style="font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #1A406B;">
+                    Área Vocacional con Mayor Índice de Éxito Proyectado
+                  </span>
+                  <strong style="display: block; font-size: 15px; color: #061226; margin-top: 2px;">
+                    ${escapeHTML(student.bestMatchArea)}
+                  </strong>
+                </div>
+                <div style="text-align: right;">
+                  <span style="font-size: 9.5px; font-weight: 700; color: #64748B; display: block;">Compatibilidad</span>
+                  <strong style="font-size: 18px; font-weight: 800; color: #0B1E3B;">${student.bestMatchRate}%</strong>
+                </div>
+              </div>
+            `}
+
+            <!-- Sección II: Gráficas de Resultados CHASIDE y Tasa de Éxito -->
+            <div style="margin-top: 14px; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px;">
+              <!-- Gráfica Vectorial SVG CHASIDE -->
+              <div style="border: 1px solid #CBD5E1; border-radius: 12px; padding: 12px 14px;">
+                <p style="margin: 0 0 6px 0; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: #0B1E3B;">
+                  II. Perfil Psicométrico CHASIDE (Intereses + Aptitudes)
+                </p>
+                <svg width="395" height="244" viewBox="0 0 395 244">
+                  ${svgBars}
+                </svg>
+              </div>
+
+              <!-- Ranking de Éxito por Área y Jerarquía Elegida -->
+              <div style="border: 1px solid #CBD5E1; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                  <p style="margin: 0 0 8px 0; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: #0B1E3B;">
+                    III. Proyección de Éxito por Área
+                  </p>
+                  <div style="display: flex; flex-direction: column; gap: 5px;">
+                    ${(student.areaPredictions || []).map((ap, i) => `
+                      <div>
+                        <div style="display: flex; justify-content: space-between; font-size: 9.5px; font-weight: 700; margin-bottom: 2px;">
+                          <span style="color: ${i === 0 ? '#0B1E3B' : '#334155'};">${i + 1}. ${escapeHTML(ap.areaName)}</span>
+                          <span style="font-family: 'JetBrains Mono', monospace; color: #0F172A;">${ap.successRate}%</span>
+                        </div>
+                        <div style="width: 100%; height: 6px; background: #F1F5F9; border-radius: 4px; overflow: hidden;">
+                          <div style="width: ${ap.successRate}%; height: 100%; background: ${i === 0 ? '#0B1E3B' : '#94A3B8'};"></div>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed #CBD5E1;">
+                  <p style="margin: 0 0 4px 0; font-size: 9px; font-weight: 800; text-transform: uppercase; color: #1A406B;">
+                    Jerarquía de Preferencia del Alumno:
+                  </p>
+                  <div style="font-size: 9.5px; color: #334155; line-height: 1.4;">
+                    ${(student.hierarchicalChoices || []).map((c, idx) => `
+                      <div><strong>${idx + 1}° Opción:</strong> ${escapeHTML(c)}</div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Sección IV: Explicación Detallada del Porqué de los Resultados -->
+            <div style="margin-top: 12px; border: 1px solid #CBD5E1; border-radius: 12px; padding: 11px 16px; background: #F8FAFC;">
+              <p style="margin: 0 0 4px 0; font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: #0B1E3B;">
+                IV. Explicación Vocacional: Fundamento de tus Resultados y Aptitudes
+              </p>
+              <p style="margin: 0; font-size: 10px; color: #334155; line-height: 1.5;">
+                ${escapeHTML(explanation.plainSummary)}
+                ${!isAdminVersion ? ' <strong>Nota:</strong> La asignación oficial de grupo y salón será comunicada posteriormente por la Coordinación Académica.' : ''}
+              </p>
+            </div>
+          </div>
+
+          <!-- Pie de Página Oficial y Firmas -->
+          <div style="margin-top: 18px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 48px; padding: 14px 24px 6px 24px; text-align: center;">
+              <div>
+                <div style="border-bottom: 1.5px solid #475569; height: 28px; margin-bottom: 5px;"></div>
+                <p style="margin: 0; font-size: 10px; font-weight: 800; color: #0F172A;">Coordinación de Orientación Vocacional</p>
+                <p style="margin: 0; font-size: 9px; color: #64748B;">Sello y Firma Autorizada</p>
+              </div>
+              <div>
+                <div style="border-bottom: 1.5px solid #475569; height: 28px; margin-bottom: 5px;"></div>
+                <p style="margin: 0; font-size: 10px; font-weight: 800; color: #0F172A;">Subdirección Académica / Control Escolar</p>
+                <p style="margin: 0; font-size: 9px; color: #64748B;">Validación Institucional</p>
+              </div>
+            </div>
+
+            <div style="margin-top: 10px; padding-top: 8px; border-top: 2px solid #0B1E3B; display: flex; justify-content: space-between; align-items: center; font-size: 8.5px; color: #64748B;">
+              <span>Documento emitido electrónicamente por el Portal Vocacional CHASIDE • Folio: <strong>${student.folio}</strong></span>
+              <span>${isAdminVersion ? 'EJEMPLAR ADMINISTRATIVO CON ASIGNACIÓN DE GRUPO' : 'EJEMPLAR INFORMATIVO PARA EL ALUMNO'}</span>
+            </div>
+          </div>
+
+        </div>
+      `;
+    }
+
+    window.openCertificateModal = function(student, isAdminVersion = false) {
+      const targetStudent = student || window.currentStudentRecord;
+      if (!targetStudent) return;
+      const wrapper = document.getElementById('certificate-print-wrapper');
+      wrapper.innerHTML = buildLetterheadCertificateHTML(targetStudent, isAdminVersion);
+
+      document.getElementById('cert-modal-title').innerText = isAdminVersion
+        ? `Constancia Oficial con Salón Asignado — ${targetStudent.name}`
+        : `Hoja de Evaluación Vocacional — ${targetStudent.name}`;
+
+      document.getElementById('cert-modal-subtitle').innerText = isAdminVersion
+        ? `Incluye Asignación: ${targetStudent.assignedArea} (${targetStudent.assignedGroup})`
+        : `Folio ${targetStudent.folio} • Documento Membretado del Alumno`;
+
+      const downloadBtn = document.getElementById('btn-modal-download-pdf');
+      downloadBtn.onclick = () => {
+        if (isAdminVersion) downloadAdminCertificatePDF(targetStudent.id);
+        else downloadStudentCertificatePDF(targetStudent);
+      };
+
+      const modal = document.getElementById('certificate-preview-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeCertificateModal = function() {
+      const modal = document.getElementById('certificate-preview-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.previewAdminCertificate = function(studentId) {
+      const student = allStudents.find(s => s.id === studentId);
+      if (student) openCertificateModal(student, true);
+    };
+
+    // Descarga directa de PDF usando html2pdf.js
+    async function triggerPDFDownload(student, isAdminVersion) {
+      if (!student) return;
+      showToast("Generando documento PDF membretado...", "info");
+
+      const sandbox = document.getElementById('hidden-pdf-render-sandbox');
+      sandbox.innerHTML = buildLetterheadCertificateHTML(student, isAdminVersion);
+      const elementToPrint = sandbox.firstElementChild;
+
+      // Esperar brevemente a que el escudo institucional o su respaldo vectorial terminen de cargarse
+      await new Promise(resolve => setTimeout(resolve, 260));
+
+      const fileName = isAdminVersion
+        ? `Constancia_Oficial_CHASIDE_${student.folio}_${(student.assignedGroup || 'Grupo').replace(/\s+/g, '')}.pdf`
+        : `Resultados_CHASIDE_${student.folio}.pdf`;
+
+      try {
+        if (typeof html2pdf !== 'undefined') {
+          const opt = {
+            margin: 0,
+            filename: fileName,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true, logging: false, scrollX: 0, scrollY: 0 },
+            jsPDF: { unit: 'px', format: [816, 1050], orientation: 'portrait' }
+          };
+          await html2pdf().set(opt).from(elementToPrint).save();
+          showToast(`Descarga completada: ${fileName}`, "success");
+        } else {
+          openCertificateModal(student, isAdminVersion);
+          setTimeout(() => window.print(), 400);
+        }
+      } catch (err) {
+        console.error("Error generando PDF:", err);
+        openCertificateModal(student, isAdminVersion);
+        showToast("Abriendo vista lista para guardar como PDF.", "info");
+      } finally {
+        sandbox.innerHTML = '';
+      }
+    }
+
+    window.downloadStudentCertificatePDF = function(student) {
+      const targetStudent = student || window.currentStudentRecord;
+      triggerPDFDownload(targetStudent, false);
+    };
+
+    window.downloadAdminCertificatePDF = function(studentId) {
+      const student = allStudents.find(s => s.id === studentId);
+      if (student) triggerPDFDownload(student, true);
+    };
+
+    // =========================================================================
+    // 11. ARRANQUE INICIAL DEL PORTAL
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+      if (confirmDeleteBtn) {
+        confirmDeleteBtn.addEventListener('click', async () => {
+          if (!pendingDeleteId) return;
+          const deletedFromCloud = await removeStudentRecord(pendingDeleteId);
+          if (!deletedFromCloud) return;
+          closeDeleteModal();
+          showToast("Expediente eliminado de la nube correctamente.", "info");
+        });
+      }
+
+      renderAreasShowcase();
+      initFaviconWithFallback();
+      initDatabase();
+    });
+  </script>
+</body>
+</html>
