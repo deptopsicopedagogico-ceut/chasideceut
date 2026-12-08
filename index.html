@@ -27,7 +27,11 @@
         <path d="M22 27L32 21L42 27L32 33L22 27Z" fill="#D8A73E"/>
         <path d="M25 31V39C25 39 28.5 42 32 42C35.5 42 39 39 39 39V31" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" fill="none"/>
       </svg>`;
+      const fallbackDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(fallbackSvgMarkup);
       const fallbackBlobUrl = URL.createObjectURL(new Blob([fallbackSvgMarkup], { type: 'image/svg+xml' }));
+
+      window.INSTITUTIONAL_FALLBACK_DATA_URL = fallbackDataUrl;
+      window.INSTITUTIONAL_PDF_SAFE_LOGO = fallbackDataUrl;
 
       function applyFaviconToAllTabs(iconHref, mimeType) {
         const head = document.head || document.getElementsByTagName('head')[0];
@@ -62,9 +66,32 @@
         });
       }
 
+      // Intentar convertir imagen a DataURL segura para evitar Canvas Tainting en PDF
+      function tryCachePdfSafeDataUrl(url) {
+        const corsImg = new Image();
+        corsImg.crossOrigin = 'anonymous';
+        corsImg.onload = function () {
+          try {
+            const c = document.createElement('canvas');
+            c.width = corsImg.naturalWidth || 128;
+            c.height = corsImg.naturalHeight || 128;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(corsImg, 0, 0);
+            window.INSTITUTIONAL_PDF_SAFE_LOGO = c.toDataURL('image/png');
+          } catch (_) {
+            window.INSTITUTIONAL_PDF_SAFE_LOGO = fallbackDataUrl;
+          }
+        };
+        corsImg.onerror = function () {
+          window.INSTITUTIONAL_PDF_SAFE_LOGO = fallbackDataUrl;
+        };
+        corsImg.src = url;
+      }
+
       function probeCandidate(index) {
         if (index >= LOGO_CANDIDATES.length) {
           window.INSTITUTIONAL_LOGO_URL = fallbackBlobUrl;
+          window.INSTITUTIONAL_PDF_SAFE_LOGO = fallbackDataUrl;
           applyFaviconToAllTabs(fallbackBlobUrl, 'image/svg+xml');
           return;
         }
@@ -75,6 +102,7 @@
           if (tester.naturalWidth > 0) {
             window.INSTITUTIONAL_LOGO_URL = candidateUrl;
             applyFaviconToAllTabs(candidateUrl, '');
+            tryCachePdfSafeDataUrl(candidateUrl);
             if (document.readyState === 'loading') {
               document.addEventListener('DOMContentLoaded', () => syncPageImages(candidateUrl));
             } else {
@@ -1421,9 +1449,8 @@
        ======================================================================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { initializeFirestore, getFirestore, memoryLocalCache, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { initializeFirestore, getFirestore, memoryLocalCache, collection, doc, setDoc, getDoc, deleteDoc, getDocsFromServer, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // Configuración oficial del proyecto Firebase (chasideceut)
     const firebaseConfig = {
@@ -1436,10 +1463,8 @@
       measurementId: "G-DR6F2037GM"
     };
 
-    const appId = 'chasideceut';
+    const appId = "chasideceut";
     const GROUP_CAPACITY = 30;
-    const DEFAULT_ADMIN_PIN = '12345';
-    let adminCurrentPin = localStorage.getItem('chaside_admin_pin') || DEFAULT_ADMIN_PIN;
 
     let app = null;
     let auth = null;
@@ -1447,11 +1472,14 @@
     let firestoreUnsubscribe = null;
     let cloudStatusState = 'syncing'; // 'cloud' | 'syncing' | 'offline'
     let lastCloudErrorDetail = '';
+    let lastCloudErrorCode = '';
     let allStudents = [];
     let isAdminAuthenticated = false;
+    let adminCurrentPin = localStorage.getItem('chaside_admin_pin') || '12345';
     let pendingDeleteStudentId = null;
 
-    // Estado del alumno activo en evaluación
+    window.currentStudentRecord = null;
+
     let activeEvaluation = {
       folio: '',
       studentName: '',
@@ -1461,191 +1489,226 @@
       answers: {},
       currentBlock: 0
     };
-    window.currentStudentRecord = null;
 
     // ========================================================================
     // CATÁLOGO DE LAS 7 ÁREAS DE ESPECIALIZACIÓN Y MATRIZ CHASIDE
     // ========================================================================
     const AREAS_CONFIG = [
       {
-        id: 'salud',
+        id: 'higiene-salud',
         name: 'Higiene y Salud Comunitaria',
         icon: 'fa-heart-pulse',
-        color: '#0F766E',
-        weights: { S: 0.55, I: 0.25, C: 0.10, E: 0.10 },
-        description: 'Promoción de la salud preventiva, primeros auxilios, epidemiología básica y bienestar integral comunitario.',
-        competencies: 'Vocación de servicio humano, rigor preventivo, atención clínica primaria y trabajo colaborativo en salud.'
+        color: '#0E7490',
+        description: 'Promoción de la salud preventiva, primeros auxilios, epidemiología básica y bienestar comunitario.',
+        competencies: 'Vocación de servicio asistencial, empatía clínica, prevención sanitaria y rigor en protocolos de salud.',
+        weights: { S: 0.45, E: 0.25, H: 0.15, D: 0.10, C: 0.05, A: 0.00, I: 0.00 }
       },
       {
-        id: 'diseno',
+        id: 'diseno-grafico',
         name: 'Diseño Gráfico',
         icon: 'fa-pen-nib',
         color: '#7C3AED',
-        weights: { A: 0.65, I: 0.20, H: 0.15 },
-        description: 'Comunicación visual, identidad corporativa, ilustración digital, composición editorial y producción multimedia.',
-        competencies: 'Sensibilidad estética, creatividad visual, dominio de herramientas gráficas y resolución conceptual.'
+        description: 'Comunicación visual, identidad corporativa, ilustración digital, tipografía y producción multimedia.',
+        competencies: 'Sensibilidad estética, pensamiento visual creativo, dominio compositivo y expresión gráfica innovadora.',
+        weights: { A: 0.50, I: 0.20, H: 0.15, C: 0.10, E: 0.05, S: 0.00, D: 0.00 }
       },
       {
         id: 'comunicacion',
         name: 'Comunicación',
-        icon: 'fa-tower-broadcast',
-        color: '#2563EB',
-        weights: { H: 0.50, A: 0.30, C: 0.20 },
-        description: 'Producción audiovisual, periodismo digital, locución, expresión oral y gestión estratégica de medios.',
-        competencies: 'Fluidez verbal y escrita, pensamiento crítico, creatividad narrativa y liderazgo comunicativo.'
+        icon: 'fa-bullhorn',
+        color: '#B45309',
+        description: 'Expresión oral y escrita, producción audiovisual, periodismo, medios digitales y relaciones públicas.',
+        competencies: 'Fluidez verbal, persuasión narrativa, análisis sociocultural y liderazgo comunicativo en medios.',
+        weights: { H: 0.40, A: 0.30, C: 0.15, D: 0.10, S: 0.05, I: 0.00, E: 0.00 }
       },
       {
         id: 'turismo',
         name: 'Turismo',
         icon: 'fa-plane-departure',
-        color: '#0284C7',
-        weights: { H: 0.40, C: 0.35, A: 0.15, S: 0.10 },
-        description: 'Gestión hotelera, patrimonio cultural, logística de viajes, atención al visitante y ecoturismo sustentable.',
-        competencies: 'Relaciones públicas, organización logística, empatía intercultural y dinamismo operativo.'
+        color: '#047857',
+        description: 'Gestión de servicios turísticos, patrimonio cultural, hospitalidad, ecoturismo y logística de viajes.',
+        competencies: 'Hospitalidad intercultural, dinamismo organizativo, atención al visitante y promoción del patrimonio.',
+        weights: { H: 0.30, C: 0.30, A: 0.20, E: 0.10, S: 0.05, D: 0.05, I: 0.00 }
       },
       {
         id: 'contabilidad',
         name: 'Contabilidad',
         icon: 'fa-calculator',
-        color: '#0B1E3B',
-        weights: { C: 0.65, I: 0.25, E: 0.10 },
-        description: 'Registro contable, control fiscal, análisis de costos, auditoría financiera y gestión tributaria.',
-        competencies: 'Precisión numérica, orden metódico, apego normativo y análisis financiero estructurado.'
+        color: '#1D4ED8',
+        description: 'Registro financiero, control presupuestal, auditoría básica, obligaciones fiscales y análisis numérico.',
+        competencies: 'Precisión numérica, orden sistemático, ética financiera y capacidad analítica para el control de recursos.',
+        weights: { C: 0.55, E: 0.25, I: 0.15, D: 0.05, H: 0.00, A: 0.00, S: 0.00 }
       },
       {
         id: 'administracion',
         name: 'Administración',
         icon: 'fa-briefcase',
-        color: '#1D4ED8',
-        weights: { C: 0.60, H: 0.25, E: 0.15 },
-        description: 'Planeación estratégica, gestión de talento humano, emprendimiento empresarial y optimización de procesos.',
-        competencies: 'Liderazgo organizacional, toma de decisiones, visión de negocios y coordinación de equipos.'
+        color: '#0B1E3B',
+        description: 'Planeación estratégica, gestión del talento humano, emprendimiento, mercadotecnia y dirección organizacional.',
+        competencies: 'Liderazgo ejecutivo, toma de decisiones, organización de equipos y visión emprendedora.',
+        weights: { C: 0.45, H: 0.25, D: 0.15, I: 0.10, E: 0.05, A: 0.00, S: 0.00 }
       },
       {
-        id: 'educativa',
+        id: 'intervencion-educativa',
         name: 'Intervención Educativa Obligatoria',
         icon: 'fa-chalkboard-user',
-        color: '#B45309',
-        weights: { H: 0.55, S: 0.30, A: 0.15 },
-        description: 'Didáctica formativa, acompañamiento psicopedagógico, inclusión escolar y diseño de estrategias de aprendizaje.',
-        competencies: 'Empatía pedagógica, paciencia formativa, liderazgo grupal y compromiso con el desarrollo humano.'
+        color: '#BE123C',
+        description: 'Procesos de enseñanza-aprendizaje, orientación psicopedagógica, inclusión educativa y desarrollo infantil.',
+        competencies: 'Vocación docente, empatía formativa, paciencia didáctica y compromiso con el desarrollo humano.',
+        weights: { H: 0.50, S: 0.20, A: 0.15, C: 0.10, D: 0.05, I: 0.00, E: 0.00 }
       }
     ];
 
+    // Clave Oficial CHASIDE (70 ítems de Intereses + 28 ítems de Aptitudes = 98 ítems)
     const CHASIDE_DIMENSIONS = {
-      C: { letter: 'C', name: 'Administrativas y Contables', interestItems: [98, 12, 64, 53, 85, 1, 78, 20, 71, 91], aptitudeItems: [15, 51, 2, 46] },
-      H: { letter: 'H', name: 'Humanísticas y Sociales', interestItems: [9, 34, 80, 25, 95, 67, 41, 74, 56, 89], aptitudeItems: [63, 30, 72, 86] },
-      A: { letter: 'A', name: 'Artísticas', interestItems: [21, 45, 96, 57, 28, 11, 50, 3, 81, 36], aptitudeItems: [22, 39, 76, 82] },
-      S: { letter: 'S', name: 'Ciencias de la Salud', interestItems: [33, 92, 70, 8, 87, 62, 23, 44, 16, 52], aptitudeItems: [69, 40, 29, 4] },
-      I: { letter: 'I', name: 'Enseñanzas Técnicas', interestItems: [75, 6, 19, 38, 60, 27, 83, 54, 47, 97], aptitudeItems: [26, 59, 90, 10] },
-      D: { letter: 'D', name: 'Defensa y Seguridad', interestItems: [84, 31, 48, 73, 5, 65, 14, 37, 58, 24], aptitudeItems: [13, 66, 18, 43] },
-      E: { letter: 'E', name: 'Ciencias Experimentales', interestItems: [77, 42, 88, 17, 93, 32, 68, 49, 35, 61], aptitudeItems: [94, 7, 79, 55] }
+      C: {
+        letter: 'C',
+        name: 'Administrativas y Contables',
+        interestItems: [1, 12, 20, 53, 64, 71, 78, 85, 91, 98],
+        aptitudeItems: [2, 15, 46, 51]
+      },
+      H: {
+        letter: 'H',
+        name: 'Humanísticas y Sociales',
+        interestItems: [9, 25, 34, 41, 56, 67, 74, 80, 89, 95],
+        aptitudeItems: [30, 63, 72, 86]
+      },
+      A: {
+        letter: 'A',
+        name: 'Artísticas',
+        interestItems: [3, 11, 21, 28, 36, 45, 50, 57, 81, 96],
+        aptitudeItems: [22, 39, 76, 82]
+      },
+      S: {
+        letter: 'S',
+        name: 'Medicina y Ciencias de la Salud',
+        interestItems: [8, 16, 23, 33, 44, 52, 62, 70, 87, 92],
+        aptitudeItems: [4, 29, 40, 69]
+      },
+      I: {
+        letter: 'I',
+        name: 'Ingeniería y Computación',
+        interestItems: [6, 19, 27, 38, 47, 54, 60, 75, 83, 97],
+        aptitudeItems: [10, 26, 59, 90]
+      },
+      D: {
+        letter: 'D',
+        name: 'Defensa y Seguridad',
+        interestItems: [5, 14, 24, 31, 37, 48, 58, 65, 73, 84],
+        aptitudeItems: [13, 18, 43, 66]
+      },
+      E: {
+        letter: 'E',
+        name: 'Ciencias Exactas y Agrarias',
+        interestItems: [17, 32, 35, 42, 49, 61, 68, 77, 88, 93],
+        aptitudeItems: [7, 55, 79, 94]
+      }
     };
 
-    // Inventario Oficial Completo de 98 Reactivos CHASIDE
+    // 98 Reactivos Psicométricos Vocacionales CHASIDE (Ítems 1 al 98)
     const CHASIDE_QUESTIONS = [
-      "¿Aceptarías trabajar escribiendo artículos en la sección económica de un diario?",
-      "¿Te ofrecerías para organizar la despedida de soltero/a de uno de tus amigos?",
-      "¿Te gustaría dirigir un proyecto de urbanización en tu provincia o ciudad?",
-      "¿A una frustración siempre opones un pensamiento positivo?",
-      "¿Te dedicarías a socorrer a personas accidentadas o atacadas por asaltantes?",
-      "¿Cuando eras chico/a, te interesaba saber cómo estaban construidos tus juguetes?",
-      "¿Te interesan más los misterios de la naturaleza que los secretos de la tecnología?",
-      "¿Escuchas con atención los problemas que te plantean tus amigos?",
-      "¿Te ofrecerías para explicar a tus compañeros un determinado tema que ellos no entendieron?",
-      "¿Eres exigente y crítico con tu equipo de trabajo?",
-      "¿Te atrae armar rompecabezas o puzzles?",
-      "¿Puedes establecer la diferencia conceptual entre macroeconomía y microeconomía?",
-      "¿Usar uniforme te hace sentir distinto, importante?",
-      "¿Participarías como profesional en un espectáculo de acrobacia aérea?",
-      "¿Organizas tu dinero de manera que te alcance hasta el próximo cobro?",
-      "¿Convences fácilmente a otras personas sobre la validez de tus argumentos?",
-      "¿Estás informado sobre los nuevos descubrimientos que se están realizando sobre la Teoría del Big-Bang?",
-      "¿Ante una situación de emergencia actúas rápidamente?",
-      "¿Cuando tienes que resolver un problema matemático, perseveras hasta encontrar la solución?",
-      "¿Si te convocara tu club preferido para planificar, organizar y dirigir un campo de deportes, aceptarías?",
-      "¿Eres el que pone un toque de alegría en las fiestas?",
-      "¿Crees que los detalles son tan importantes como el todo?",
-      "¿Te sentirías a gusto trabajando en un ámbito hospitalario?",
-      "¿Te gustaría participar para mantener el orden ante grandes desórdenes y cataclismos?",
-      "¿Pasarías varias horas leyendo algún libro de tu interés?",
-      "¿Planificas detalladamente tus trabajos antes de empezar?",
-      "¿Entablas una relación casi personal con tu computadora?",
-      "¿Disfrutas modelando con arcilla o materiales plásticos?",
-      "¿Ayudas habitualmente a los no videntes a cruzar la calle?",
-      "¿Consideras importante que desde la escuela secundaria se fomente la actitud crítica y la participación activa?",
-      "¿Aceptarías que las mujeres formaran parte de las fuerzas armadas bajo las mismas normas que los hombres?",
-      "¿Te gustaría crear nuevas técnicas para descubrir las patologías de algunas enfermedades a través del microscopio?",
-      "¿Participarías en una campaña de prevención contra enfermedades contagiosas?",
-      "¿Te interesan los temas relacionados al pasado y a la evolución del hombre?",
-      "¿Te incluirías en un proyecto de investigación de los movimientos sísmicos y sus consecuencias?",
-      "¿Fuera de los horarios escolares, dedicas algún día de la semana a la realización de actividades corporales o artísticas?",
-      "¿Te interesan las actividades de mucha acción y de reacción rápida en situaciones imprevistas y de peligro?",
-      "¿Te ofrecerías para colaborar como voluntario en los gabinetes espaciales de la NASA?",
-      "¿Te gusta más el trabajo manual que el trabajo intelectual?",
-      "¿Estarías dispuesto a renunciar a un momento placentero para ofrecer tu servicio como profesional?",
-      "¿Participarías de una investigación sobre la violencia en el fútbol o en la sociedad?",
-      "¿Te gustaría trabajar en un laboratorio mientras estudias?",
-      "¿Arriesgarías tu vida para salvar la vida de otro que no conoces?",
-      "¿Te agradaría hacer un curso de primeros auxilios?",
-      "¿Tolerarías empezar tantas veces como fuere necesario hasta obtener el logro de un trabajo deseado?",
-      "¿Distribuyes tus horarios del día adecuadamente para poder hacer todo lo planeado?",
-      "¿Harías un curso para aprender a fabricar los instrumentos y/o piezas de las máquinas o aparatos con que trabajas?",
-      "¿Elegirías una profesión en la que tuvieras que estar algunos meses alejado de tu familia, por ejemplo el marino?",
-      "¿Te radicarías en una zona agrícola-ganadera para desarrollar tus actividades como profesional?",
-      "¿Cuando estás en un grupo trabajando, te entusiasma producir ideas originales y que sean tenidas en cuenta?",
-      "¿Te resulta fácil coordinar un grupo de trabajo?",
-      "¿Te resultó interesante el estudio de las ciencias biológicas?",
-      "¿Si una gran empresa solicita un profesional como gerente de comercialización, te sentirías a gusto desempeñando ese rol?",
-      "¿Te incluirías en un proyecto nacional de desarrollo de la principal fuente de recursos de tu provincia?",
-      "¿Tienes interés por saber cuáles son las causas que determinan ciertos fenómenos, aunque saberlo no altere tu vida?",
-      "¿Descubriste algún filósofo o escritor que haya expresado tus mismas ideas con antelación?",
-      "¿Desearías que te regalen algún instrumento musical para tu cumpleaños?",
-      "¿Aceptarías colaborar con el cumplimiento de las normas en lugares públicos?",
-      "¿Crees que tus ideas son importantes, y haces todo lo posible para ponerlas en práctica?",
-      "¿Cuando se descompone un artefacto en tu casa, te dispones prontamente a repararlo?",
-      "¿Formarías parte de un equipo de trabajo orientado a la preservación de la flora y la fauna en extinción?",
-      "¿Acostumbras a leer revistas relacionadas con los últimos avances científicos y tecnológicos en el área de la salud?",
-      "¿Preservar las raíces culturales de nuestro país, te parece importante y necesario?",
-      "¿Te gustaría realizar una investigación que contribuyera a hacer más justa la distribución de la riqueza?",
-      "¿Te gustaría realizar tareas auxiliares en una nave, como por ejemplo izado y arriado de velas, pintura y conservación del casco, arreglo de averías, conservación de motores, etc.?",
-      "¿Crees que un país debe poseer la más alta tecnología armamentista, a cualquier precio?",
-      "¿La libertad y la justicia son valores fundamentales en tu vida?",
-      "¿Aceptarías hacer una práctica rentada en una industria de productos alimenticios en el sector de control de calidad?",
-      "¿Consideras que la salud pública debe ser prioritaria, gratuita y eficiente para todos?",
-      "¿Te interesaría investigar sobre alguna nueva vacuna o tratamiento médico?",
-      "¿En un equipo de trabajo, preferís el rol de coordinador?",
-      "¿En una discusión entre amigos, te ofrecés como mediador?",
-      "¿Estás de acuerdo con la formación de un cuerpo de soldados profesionales?",
-      "¿Lucharías por una causa justa hasta las últimas consecuencias?",
-      "¿Te gustaría investigar científicamente sobre cultivos agrícolas?",
-      "¿Harías un nuevo diseño de una prenda pasada de moda, ante una reunión imprevista?",
-      "¿Visitarías un observatorio astronómico para conocer en acción el funcionamiento de los aparatos?",
-      "¿Dirigirías el área de importación y exportación de una empresa?",
-      "¿Te inhibís al entrar a un lugar nuevo con gente desconocida?",
-      "¿Te gratificaría el trabajar con niños?",
-      "¿Harías el diseño de un afiche para una campaña contra el sida o de prevención comunitaria?",
-      "¿Dirigirías un grupo de teatro independiente?",
-      "¿Enviarías tu currículum a una empresa automotriz que solicita gerente para su área de producción?",
-      "¿Participarías en un grupo de defensa internacional dentro de alguna fuerza armada?",
-      "¿Te costearías tus estudios trabajando en una auditoría?",
-      "¿Eres de los que defiende causas perdidas?",
-      "¿Ante una emergencia epidémica participarías en una campaña brindando tu ayuda?",
-      "¿Sabrías responder qué significa ADN y ARN?",
-      "¿Elegirías una carrera cuyo instrumento de trabajo fuere la utilización de un idioma extranjero?",
-      "¿Trabajar con objetos te resulta más gratificante que trabajar con personas?",
-      "¿Te resultaría gratificante ser asesor contable en una empresa reconocida?",
-      "¿Ante un llamado solidario, te ofrecerías para cuidar a un enfermo?",
-      "¿Te atrae investigar sobre los misterios del universo, por ejemplo los agujeros negros?",
-      "¿El trabajo individual te resulta más rápido y efectivo que el trabajo grupal?",
-      "¿Dedicarías parte de tu tiempo a ayudar a personas de zonas carenciadas?",
-      "¿Cuando elegís tu ropa o decorás un ambiente, tenés en cuenta la combinación de los colores, las telas o el estilo de los muebles?",
-      "¿Te gustaría trabajar como profesional dirigiendo la construcción de una empresa hidroeléctrica?",
-      "¿Sabés qué es el PBI (Producto Bruto Interno)?"
+      '¿Te gustaría organizar y supervisar presupuestos financieros o proyectos empresariales?',
+      '¿Consideras que tienes facilidad para realizar cálculos numéricos y mantener registros ordenados?',
+      '¿Disfrutas diseñar carteles, ilustraciones, logotipos o composiciones visuales creativas?',
+      '¿Mantienes la calma y sabes actuar con precisión cuando alguien necesita primeros auxilios?',
+      '¿Te atrae participar en brigadas de protección civil, seguridad o prevención de riesgos?',
+      '¿Te interesa comprender cómo funcionan los sistemas tecnológicos, redes o herramientas digitales?',
+      '¿Tienes facilidad para analizar fenómenos naturales, experimentos de laboratorio o datos científicos?',
+      '¿Te gustaría colaborar en campañas de prevención de enfermedades y promoción de la salud?',
+      '¿Disfrutas participar en debates, actividades comunitarias o proyectos de apoyo social?',
+      '¿Se te facilita resolver problemas lógicos, armar estructuras o configurar programas informáticos?',
+      '¿Sientes entusiasmo al asistir a exposiciones de arte, diseño, fotografía o producciones audiovisuales?',
+      '¿Te interesaría dirigir una empresa, coordinar equipos de trabajo o emprender un negocio propio?',
+      '¿Tienes disposición física y disciplina para seguir protocolos estrictos en situaciones de emergencia?',
+      '¿Te llama la atención el estudio de las normas de seguridad, el orden público y la defensa ciudadana?',
+      '¿Eres metódico y detallado al clasificar documentos, facturas o información administrativa?',
+      '¿Te interesaría aprender sobre anatomía, nutrición, higiene comunitaria y cuidado integral del cuerpo?',
+      '¿Disfrutas investigar sobre el medio ambiente, la biología, la química o la producción sustentable?',
+      '¿Reaccionas con rapidez y liderazgo cuando se presenta un imprevisto que requiere organización?',
+      '¿Te gustaría diseñar soluciones técnicas, maquinaria o aplicaciones tecnológicas innovadoras?',
+      '¿Te atrae analizar el funcionamiento de los mercados, la economía y la administración de recursos?',
+      '¿Te gustaría crear contenido visual, animaciones, fotografías o piezas gráficas para medios digitales?',
+      '¿Consideras que posees buen sentido de la proporción, el color y la estética visual?',
+      '¿Sentirías satisfacción profesional ayudando a mejorar la salud y calidad de vida de tu comunidad?',
+      '¿Te atrae la idea de trabajar en instituciones dedicadas a la seguridad, rescate o protección ambiental?',
+      '¿Te gustaría orientar, enseñar o acompañar el aprendizaje de niños, jóvenes o grupos sociales?',
+      '¿Comprendes con rapidez el funcionamiento de dispositivos electrónicos, planos o software especializado?',
+      '¿Te interesa optimizar procesos industriales, mecánicos o tecnológicos mediante la innovación?',
+      '¿Disfrutas expresar ideas y emociones a través del dibujo, la pintura, la música o el diseño?',
+      '¿Tienes paciencia y empatía para escuchar y atender a personas que atraviesan problemas de salud?',
+      '¿Logras comunicarte con claridad, empatía y persuasión frente a diferentes tipos de público?',
+      '¿Te gustaría formar parte de equipos de vigilancia, auditoría de seguridad o gestión de emergencias?',
+      '¿Sientes curiosidad por descubrir las leyes físicas, químicas o matemáticas que explican la naturaleza?',
+      '¿Te interesaría trabajar en clínicas, centros de salud comunitaria o laboratorios de análisis clínicos?',
+      '¿Disfrutas redactar artículos, reportajes, guiones o mensajes para medios de comunicación?',
+      '¿Te atrae la investigación científica en áreas agropecuarias, ecológicas o de recursos naturales?',
+      '¿Te gustaría dedicarte profesionalmente a la publicidad creativa, el diseño editorial o la escenografía?',
+      '¿Valoras la disciplina, la jerarquía y el cumplimiento puntual de reglamentos institucionales?',
+      '¿Te gustaría programar sistemas, desarrollar sitios web o automatizar tareas mediante tecnología?',
+      '¿Tienes habilidad manual y creatividad para transformar materiales o bocetos en obras originales?',
+      '¿Eres observador y cuidadoso al detectar síntomas o factores de riesgo sanitario en tu entorno?',
+      '¿Te interesa conocer distintas culturas, idiomas y destinos para promover el intercambio turístico?',
+      '¿Disfrutas resolver acertijos matemáticos, estadísticas o modelos científicos complejos?',
+      '¿Mantienes el autocontrol y la serenidad en escenarios de alta presión o toma de decisiones críticas?',
+      '¿Te gustaría difundir hábitos de higiene, salud mental y bienestar preventivo en escuelas o comunidades?',
+      '¿Sientes atracción por las artes escénicas, la producción audiovisual o la dirección creativa?',
+      '¿Se te facilita planificar agendas, coordinar eventos y administrar tiempos con eficiencia?',
+      '¿Te gustaría investigar sobre energías limpias, robótica o arquitectura de sistemas computacionales?',
+      '¿Te interesa colaborar en programas de prevención del delito, seguridad vial o protección civil?',
+      '¿Te gustaría trabajar en laboratorios de investigación química, biológica o de control de calidad?',
+      '¿Disfrutas visitar museos, galerías, sitios históricos y patrimonios culturales?',
+      '¿Tienes facilidad para interpretar estados financieros, balances, costos y presupuestos?',
+      '¿Te gustaría apoyar en campañas de vacunación, saneamiento ambiental o atención primaria?',
+      '¿Te interesa conocer cómo se gestiona el talento humano y el clima laboral en las organizaciones?',
+      '¿Te atrae diseñar infraestructuras, circuitos electrónicos o herramientas de ingeniería?',
+      '¿Tienes facilidad para comprender fórmulas científicas y aplicar el método experimental?',
+      '¿Te gustaría trabajar en medios de comunicación, radio, televisión, prensa o redes sociales?',
+      '¿Te entusiasma imaginar nuevas formas de presentar visualmente una marca o producto?',
+      '¿Te gustaría capacitar a otras personas en medidas de seguridad, primeros auxilios y autoprotección?',
+      '¿Tienes facilidad para diagnosticar fallas técnicas en equipos, programas o mecanismos?',
+      '¿Te interesa el desarrollo de software, la inteligencia artificial o el análisis de datos?',
+      '¿Disfrutas estudiar la flora, la fauna, el suelo y la conservación de ecosistemas?',
+      '¿Te gustaría especializarte en el cuidado integral de pacientes, rehabilitación o salud pública?',
+      '¿Tienes facilidad para mediar conflictos, escuchar activamente y fomentar el trabajo colaborativo?',
+      '¿Te atrae la contabilidad fiscal, la auditoría administrativa y la gestión financiera de empresas?',
+      '¿Te interesa la estrategia logística, la defensa nacional o la seguridad informática?',
+      '¿Posees resistencia física, determinación y sentido del deber ante retos exigentes?',
+      '¿Disfrutas guiar a visitantes, organizar recorridos turísticos y explicar la historia de un lugar?',
+      '¿Te gustaría realizar estudios estadísticos, análisis de laboratorio o investigación exacta?',
+      '¿Sientes vocación por el servicio humanitario y el cuidado responsable de la vida y la salud?',
+      '¿Te interesaría trabajar en hospitales, centros comunitarios o programas de salud escolar?',
+      '¿Te gustaría asesorar a empresas o emprendedores en temas contables, fiscales y administrativos?',
+      '¿Tienes facilidad para redactar textos claros, estructurar discursos o enseñar temas complejos?',
+      '¿Te atrae el trabajo operativo en campo relacionado con seguridad, rescate o protección ambiental?',
+      '¿Te interesa analizar los problemas sociales, educativos y culturales de tu comunidad?',
+      '¿Te gustaría participar en proyectos de telecomunicaciones, redes o desarrollo tecnológico?',
+      '¿Tienes buen ojo para combinar tipografías, colores e imágenes de manera armoniosa?',
+      '¿Te atrae la investigación científica orientada a mejorar cultivos, alimentos o recursos naturales?',
+      '¿Disfrutas llevar el control exacto de ingresos, egresos, inventarios y operaciones comerciales?',
+      '¿Te consideras hábil para el razonamiento abstracto, el cálculo y el análisis cuantitativo?',
+      '¿Te gustaría trabajar en hotelería, agencias de viajes, ecoturismo o gestión de eventos culturales?',
+      '¿Disfrutas producir fotografías, videos, ilustraciones digitales o identidad gráfica?',
+      '¿Tienes facilidad para aprender técnicas artísticas, de dibujo o de edición multimedia?',
+      '¿Te interesa conocer cómo se construyen y optimizan sistemas mecánicos o tecnológicos?',
+      '¿Te gustaría desempeñar funciones de supervisión, orden y cumplimiento normativo?',
+      '¿Te atrae el mundo de los negocios internacionales, la mercadotecnia y la dirección ejecutiva?',
+      '¿Tienes empatía y vocación para apoyar el aprendizaje de estudiantes con distintas necesidades?',
+      '¿Te interesa conocer las causas y prevención de enfermedades en poblaciones vulnerables?',
+      '¿Disfrutas analizar datos científicos, gráficas estadísticas y fenómenos físicos o químicos?',
+      '¿Te gustaría trabajar en relaciones públicas, locución, periodismo digital o comunicación institucional?',
+      '¿Se te facilita entender diagramas técnicos, algoritmos o procesos de ingeniería?',
+      '¿Te gustaría administrar presupuestos públicos o privados con transparencia y precisión?',
+      '¿Te atrae la idea de promover la salud comunitaria, la higiene alimentaria y el bienestar social?',
+      '¿Te interesa investigar en ciencias exactas, biotecnología o ciencias de la tierra?',
+      '¿Tienes facilidad para aplicar principios matemáticos y científicos en la resolución de problemas?',
+      '¿Disfrutas participar en proyectos educativos, culturales y de intervención pedagógica?',
+      '¿Te gustaría crear campañas visuales de impacto social, cultural o comercial?',
+      '¿Te atrae el diseño de soluciones tecnológicas que faciliten la vida cotidiana de las personas?',
+      '¿Te visualizas liderando áreas administrativas, contables o de gestión estratégica en una institución?'
     ];
 
     // ========================================================================
-    // UTILIDADES GENERALES Y NOTIFICACIONES
+    // UTILIDADES GENERALES Y FORMATEO DE DATOS
     // ========================================================================
     function escapeHTML(str) {
       if (str === null || str === undefined) return '';
@@ -1654,19 +1717,20 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+        .replace(/'/g, '&#39;');
     }
 
-    window.showToast = function (message, type = 'info') {
+    function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
       if (!container) return;
 
       const styles = {
-        success: 'bg-emerald-950 text-white border-emerald-500/40',
-        error: 'bg-red-950 text-white border-red-500/40',
-        warning: 'bg-amber-950 text-white border-amber-500/40',
-        info: 'bg-azul-950 text-white border-dorado-400/40'
+        success: 'bg-emerald-950 text-white border-emerald-500/50',
+        error: 'bg-red-950 text-white border-red-500/50',
+        warning: 'bg-amber-950 text-white border-amber-500/50',
+        info: 'bg-azul-950 text-white border-dorado-400/50'
       };
+
       const icons = {
         success: 'fa-circle-check text-emerald-400',
         error: 'fa-circle-exclamation text-red-400',
@@ -1675,56 +1739,160 @@
       };
 
       const toast = document.createElement('div');
-      toast.className = `pointer-events-auto rounded-2xl border px-4 py-3.5 shadow-2xl flex items-start gap-3 text-xs font-semibold animate-fade-up ${styles[type] || styles.info}`;
+      toast.className = `pointer-events-auto rounded-2xl border px-4 py-3.5 shadow-2xl flex items-start gap-3 text-xs sm:text-sm font-semibold animate-fade-up ${styles[type] || styles.info}`;
       toast.innerHTML = `
-        <i class="fa-solid ${icons[type] || icons.info} text-base mt-0.5 shrink-0"></i>
-        <div class="leading-relaxed flex-grow">${escapeHTML(message)}</div>
+        <i class="fa-solid ${icons[type] || icons.info} mt-0.5 text-base shrink-0"></i>
+        <div class="flex-grow leading-snug">${escapeHTML(message)}</div>
       `;
-      container.appendChild(toast);
 
+      container.appendChild(toast);
       setTimeout(() => {
         toast.style.opacity = '0';
         toast.style.transform = 'translateY(-8px)';
         toast.style.transition = 'all 0.3s ease';
         setTimeout(() => toast.remove(), 320);
       }, 4200);
-    };
+    }
 
     function generateEasyFolio() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-      const c1 = chars[Math.floor(Math.random() * chars.length)];
-      const c2 = chars[Math.floor(Math.random() * chars.length)];
-      const num = Math.floor(1000 + Math.random() * 9000);
-      return `CH-26-${c1}${c2}${num}`;
+      let candidate = '';
+      let attempts = 0;
+      do {
+        const randNum = Math.floor(1000 + Math.random() * 9000);
+        candidate = `CH-26-${randNum}`;
+        attempts++;
+      } while (allStudents.some(s => s.folio === candidate) && attempts < 50);
+      return candidate;
     }
 
     function normalizeFolioInput(raw) {
-      const clean = (raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-      if (clean.startsWith('CH26') && clean.length >= 8) {
-        return `CH-26-${clean.slice(4)}`;
+      const cleaned = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (cleaned.startsWith('CH26') && cleaned.length === 8) {
+        return `CH-26-${cleaned.slice(4)}`;
       }
-      return (raw || '').trim().toUpperCase();
+      return String(raw || '').trim().toUpperCase();
     }
 
     window.copyFolioToClipboard = function (elementId) {
       const el = document.getElementById(elementId);
-      if (!el) return;
-      const text = el.textContent.trim();
-      const tempInput = document.createElement('input');
-      tempInput.value = text;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      document.execCommand('copy');
-      document.body.removeChild(tempInput);
-      showToast(`Folio ${text} copiado al portapapeles.`, 'success');
+      const text = (el?.textContent || '').trim();
+      if (!text) return;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(`Folio ${text} copiado al portapapeles.`, 'success');
+        }).catch(() => {
+          fallbackCopyText(text);
+        });
+      } else {
+        fallbackCopyText(text);
+      }
     };
 
+    function fallbackCopyText(text) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast(`Folio ${text} copiado al portapapeles.`, 'success');
+    }
+
     // ========================================================================
-    // CONEXIÓN EN TIEMPO REAL CON CLOUD FIRESTORE (PROYECTO: chasideceut)
+    // CONVERSORES FIRESTORE REST API Y CONEXIÓN EN TIEMPO REAL (chasideceut)
     // ========================================================================
+    function getFirestoreRestBaseUrl() {
+      return `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/artifacts/${appId}/public/data/chaside_evaluations`;
+    }
+
+    function toFirestoreRestValue(val) {
+      if (val === null || val === undefined) return { nullValue: null };
+      if (typeof val === 'boolean') return { booleanValue: val };
+      if (typeof val === 'number') {
+        return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
+      }
+      if (typeof val === 'string') return { stringValue: val };
+      if (Array.isArray(val)) {
+        return { arrayValue: { values: val.map(toFirestoreRestValue) } };
+      }
+      if (typeof val === 'object') {
+        const fields = {};
+        Object.keys(val).forEach((k) => {
+          if (val[k] !== undefined) {
+            fields[k] = toFirestoreRestValue(val[k]);
+          }
+        });
+        return { mapValue: { fields } };
+      }
+      return { stringValue: String(val) };
+    }
+
+    function parseFirestoreRestValue(field) {
+      if (!field || typeof field !== 'object') return null;
+      if ('stringValue' in field) return field.stringValue;
+      if ('integerValue' in field) return Number(field.integerValue);
+      if ('doubleValue' in field) return Number(field.doubleValue);
+      if ('booleanValue' in field) return Boolean(field.booleanValue);
+      if ('nullValue' in field) return null;
+      if ('arrayValue' in field) {
+        return (field.arrayValue.values || []).map(parseFirestoreRestValue);
+      }
+      if ('mapValue' in field) {
+        const obj = {};
+        const fields = field.mapValue.fields || {};
+        Object.keys(fields).forEach((k) => {
+          obj[k] = parseFirestoreRestValue(fields[k]);
+        });
+        return obj;
+      }
+      return null;
+    }
+
+    const PERMANENT_FIRESTORE_RULES = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /artifacts/chasideceut/public/data/{document=**} {
+      allow read, write: if true;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}`;
+
+    window.copyFirestoreRulesToClipboard = function () {
+      fallbackCopyText(PERMANENT_FIRESTORE_RULES);
+    };
+
+    function formatFirebaseErrorSpanish(err) {
+      const rawMsg = (err && (err.message || String(err))) || 'Error desconocido';
+      const code = (err && err.code) || '';
+      lastCloudErrorCode = code || rawMsg;
+
+      if (rawMsg.includes('PERMISSION_DENIED') || code.includes('permission-denied')) {
+        return 'Permiso denegado por las Reglas de Seguridad de Firestore en el proyecto chasideceut. Publica las reglas permanentes en Firebase Console.';
+      }
+      if (rawMsg.includes('NOT_FOUND') || code.includes('not-found') || rawMsg.includes('does not exist')) {
+        return 'La base de datos Cloud Firestore aún no ha sido creada en el proyecto chasideceut. Créala en modo Nativo desde Firebase Console.';
+      }
+      if (rawMsg.includes('API key not valid') || rawMsg.includes('API_KEY_INVALID')) {
+        return 'La API Key de Firebase no es válida o tiene restricciones de dominio.';
+      }
+      if (rawMsg.includes('Failed to fetch') || code.includes('unavailable')) {
+        return 'No se pudo alcanzar el servidor de Google Cloud Firestore (revisa tu conexión o bloqueadores de red).';
+      }
+      return `Error de Firebase (${firebaseConfig.projectId}): ${rawMsg}`;
+    }
+
     function updateCloudIndicatorUI(state, detailMsg = '') {
       cloudStatusState = state;
-      if (detailMsg) lastCloudErrorDetail = detailMsg;
+      if (detailMsg) {
+        lastCloudErrorDetail = detailMsg;
+      } else if (state === 'cloud') {
+        lastCloudErrorDetail = '';
+        lastCloudErrorCode = '';
+      }
 
       const globalBadge = document.getElementById('global-cloud-status');
       const adminBadge = document.getElementById('firebase-status-badge');
@@ -1742,7 +1910,7 @@
           classes: 'border-amber-300 bg-amber-50 text-amber-900',
           ping: 'bg-amber-400',
           dot: 'bg-amber-500',
-          label: 'Sincronizando nube...'
+          label: 'Conectando a la nube...'
         },
         offline: {
           classes: 'border-red-300 bg-red-50 text-red-900',
@@ -1776,69 +1944,39 @@
         `;
       }
 
-      if (alertBanner) {
-        if (state === 'offline') {
+      if (alertBanner && alertMsg) {
+        if (state === 'offline' && lastCloudErrorDetail) {
+          alertMsg.textContent = lastCloudErrorDetail;
           alertBanner.classList.remove('hidden');
-          if (alertMsg && lastCloudErrorDetail) {
-            alertMsg.textContent = lastCloudErrorDetail;
-          }
         } else {
           alertBanner.classList.add('hidden');
         }
       }
     }
 
-    function getFirestoreRestBaseUrl() {
-      return `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/artifacts/${appId}/public/data/chaside_evaluations`;
-    }
-
-    function parseFirestoreRestValue(valObj) {
-      if (!valObj) return null;
-      if ('stringValue' in valObj) return valObj.stringValue;
-      if ('integerValue' in valObj) return Number(valObj.integerValue);
-      if ('doubleValue' in valObj) return Number(valObj.doubleValue);
-      if ('booleanValue' in valObj) return Boolean(valObj.booleanValue);
-      if ('arrayValue' in valObj) {
-        return (valObj.arrayValue.values || []).map(parseFirestoreRestValue);
-      }
-      if ('mapValue' in valObj) {
-        const res = {};
-        const fields = valObj.mapValue.fields || {};
-        Object.keys(fields).forEach((k) => {
-          res[k] = parseFirestoreRestValue(fields[k]);
-        });
-        return res;
-      }
-      return null;
-    }
-
-    function toFirestoreRestValue(val) {
-      if (val === null || val === undefined) return { nullValue: null };
-      if (typeof val === 'string') return { stringValue: val };
-      if (typeof val === 'boolean') return { booleanValue: val };
-      if (typeof val === 'number') {
-        return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
-      }
-      if (Array.isArray(val)) {
-        return { arrayValue: { values: val.map(toFirestoreRestValue) } };
-      }
-      if (typeof val === 'object') {
-        const fields = {};
-        Object.keys(val).forEach((k) => {
-          fields[k] = toFirestoreRestValue(val[k]);
-        });
-        return { mapValue: { fields } };
-      }
-      return { stringValue: String(val) };
+    async function getAuthHeadersIfAvailable() {
+      const headers = {};
+      try {
+        if (auth && auth.currentUser) {
+          const token = await auth.currentUser.getIdToken();
+          if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
+          }
+        }
+      } catch (_) {}
+      return headers;
     }
 
     async function fetchAllStudentsFromRestServer() {
       const url = `${getFirestoreRestBaseUrl()}?pageSize=500&key=${encodeURIComponent(firebaseConfig.apiKey)}`;
-      const response = await fetch(url, { method: 'GET' });
+      const headers = await getAuthHeadersIfAvailable();
+      const response = await fetch(url, { method: 'GET', headers });
       if (!response.ok) {
         const errJson = await response.json().catch(() => ({}));
         const msg = errJson?.error?.message || `HTTP ${response.status}`;
-        throw new Error(msg);
+        const err = new Error(msg);
+        err.code = errJson?.error?.status || String(response.status);
+        throw err;
       }
       const data = await response.json();
       const docs = data.documents || [];
@@ -1855,16 +1993,37 @@
         return false;
       }
 
+      // 1. Intento principal mediante SDK oficial de Cloud Firestore (getDocsFromServer)
+      if (db) {
+        try {
+          const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'chaside_evaluations');
+          const snap = await getDocsFromServer(colRef);
+          const list = [];
+          snap.forEach((docSnap) => {
+            list.push({ id: docSnap.id, ...docSnap.data() });
+          });
+          allStudents = list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          updateCloudIndicatorUI('cloud');
+          if (isAdminAuthenticated) renderAdminDashboard();
+          return true;
+        } catch (sdkErr) {
+          const code = sdkErr?.code || '';
+          if (code.includes('permission-denied') || code.includes('not-found')) {
+            updateCloudIndicatorUI('offline', formatFirebaseErrorSpanish(sdkErr));
+            return false;
+          }
+        }
+      }
+
+      // 2. Canal de respaldo HTTPS REST directo contra Firestore
       try {
         const serverRecords = await fetchAllStudentsFromRestServer();
         allStudents = serverRecords.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        lastCloudErrorDetail = '';
         updateCloudIndicatorUI('cloud');
         if (isAdminAuthenticated) renderAdminDashboard();
         return true;
-      } catch (err) {
-        console.warn('Verificación directa Cloud Firestore:', err);
-        updateCloudIndicatorUI('offline', `Error en Firestore (${firebaseConfig.projectId}): ${err.message}`);
+      } catch (restErr) {
+        updateCloudIndicatorUI('offline', formatFirebaseErrorSpanish(restErr));
         return false;
       }
     }
@@ -1887,12 +2046,12 @@
             if (isAdminAuthenticated) renderAdminDashboard();
           },
           (err) => {
-            console.warn('onSnapshot fallback a REST:', err);
+            if (err?.code?.includes('permission-denied') || err?.code?.includes('not-found')) {
+              updateCloudIndicatorUI('offline', formatFirebaseErrorSpanish(err));
+            }
           }
         );
-      } catch (e) {
-        console.warn('No se pudo suscribir onSnapshot:', e);
-      }
+      } catch (_) {}
     }
 
     function startCloudKeepAlive() {
@@ -1908,21 +2067,18 @@
         if (navigator.onLine) {
           verifyServerRoundtrip();
         }
-      }, 20000);
+      }, 25000);
     }
 
     async function initDatabase() {
       updateCloudIndicatorUI('syncing');
       try {
         app = initializeApp(firebaseConfig);
-        try {
-          getAnalytics(app);
-        } catch (_) {}
 
         try {
           db = initializeFirestore(app, {
             localCache: memoryLocalCache(),
-            experimentalAutoDetectLongPolling: true
+            experimentalForceLongPolling: true
           });
         } catch (_) {
           db = getFirestore(app);
@@ -1930,18 +2086,19 @@
 
         try {
           auth = getAuth(app);
-          signInAnonymously(auth).catch(() => {});
+          await Promise.race([
+            signInAnonymously(auth),
+            new Promise((resolve) => setTimeout(resolve, 2500))
+          ]);
         } catch (_) {}
       } catch (err) {
-        console.error('Error inicializando Firebase SDK:', err);
+        updateCloudIndicatorUI('offline', formatFirebaseErrorSpanish(err));
       }
 
       const initialCloudOk = await verifyServerRoundtrip();
       if (initialCloudOk) {
         await loadAdminPinFromCloud();
-        if (db) {
-          subscribeToStudentsCollection();
-        }
+        subscribeToStudentsCollection();
       }
 
       startCloudKeepAlive();
@@ -1949,27 +2106,34 @@
 
     async function persistStudentRecord(record) {
       updateCloudIndicatorUI('syncing');
-      const docUrl = `${getFirestoreRestBaseUrl()}/${encodeURIComponent(record.id)}?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
-      const payload = toFirestoreRestValue(record);
-
-      const response = await fetch(docUrl, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fields: payload.mapValue.fields })
-      });
-
-      if (!response.ok) {
-        const errJson = await response.json().catch(() => ({}));
-        const msg = errJson?.error?.message || `HTTP ${response.status}`;
-        updateCloudIndicatorUI('offline', `No se pudo guardar en la nube: ${msg}`);
-        throw new Error(msg);
-      }
+      let savedViaSdk = false;
 
       if (db) {
         try {
           const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'chaside_evaluations', record.id);
           await setDoc(docRef, record);
+          savedViaSdk = true;
         } catch (_) {}
+      }
+
+      if (!savedViaSdk) {
+        const docUrl = `${getFirestoreRestBaseUrl()}/${encodeURIComponent(record.id)}?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
+        const payload = toFirestoreRestValue(record);
+        const headers = { 'Content-Type': 'application/json', ...(await getAuthHeadersIfAvailable()) };
+
+        const response = await fetch(docUrl, {
+          method: 'PATCH',
+          headers,
+          body: JSON.stringify({ fields: payload.mapValue.fields })
+        });
+
+        if (!response.ok) {
+          const errJson = await response.json().catch(() => ({}));
+          const msg = errJson?.error?.message || `HTTP ${response.status}`;
+          const err = new Error(msg);
+          updateCloudIndicatorUI('offline', formatFirebaseErrorSpanish(err));
+          throw err;
+        }
       }
 
       const idx = allStudents.findIndex(s => s.id === record.id);
@@ -1985,21 +2149,28 @@
 
     async function removeStudentRecord(studentId) {
       updateCloudIndicatorUI('syncing');
-      const docUrl = `${getFirestoreRestBaseUrl()}/${encodeURIComponent(studentId)}?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
-      const response = await fetch(docUrl, { method: 'DELETE' });
-
-      if (!response.ok) {
-        const errJson = await response.json().catch(() => ({}));
-        const msg = errJson?.error?.message || `HTTP ${response.status}`;
-        updateCloudIndicatorUI('offline', `No se pudo eliminar en la nube: ${msg}`);
-        throw new Error(msg);
-      }
+      let deletedViaSdk = false;
 
       if (db) {
         try {
           const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'chaside_evaluations', studentId);
           await deleteDoc(docRef);
+          deletedViaSdk = true;
         } catch (_) {}
+      }
+
+      if (!deletedViaSdk) {
+        const docUrl = `${getFirestoreRestBaseUrl()}/${encodeURIComponent(studentId)}?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
+        const headers = await getAuthHeadersIfAvailable();
+        const response = await fetch(docUrl, { method: 'DELETE', headers });
+
+        if (!response.ok) {
+          const errJson = await response.json().catch(() => ({}));
+          const msg = errJson?.error?.message || `HTTP ${response.status}`;
+          const err = new Error(msg);
+          updateCloudIndicatorUI('offline', formatFirebaseErrorSpanish(err));
+          throw err;
+        }
       }
 
       allStudents = allStudents.filter(s => s.id !== studentId);
@@ -2009,17 +2180,27 @@
 
     window.testCloudConnectionNow = async function () {
       updateCloudIndicatorUI('syncing');
+      if (auth && !auth.currentUser) {
+        try {
+          await Promise.race([
+            signInAnonymously(auth),
+            new Promise((resolve) => setTimeout(resolve, 2000))
+          ]);
+        } catch (_) {}
+      }
+
       const ok = await verifyServerRoundtrip();
       if (ok) {
         await loadAdminPinFromCloud();
-        if (db) subscribeToStudentsCollection();
-        showToast('Conexión verificada con Cloud Firestore (chasideceut).', 'success');
+        subscribeToStudentsCollection();
+        showToast('Conexión verificada con Firebase (chasideceut).', 'success');
         const diagBody = document.getElementById('cloud-diagnostic-body');
         if (diagBody && !document.getElementById('cloud-diagnostic-modal').classList.contains('hidden')) {
           openCloudDiagnosticModal();
         }
       } else {
-        showToast('No se pudo conectar a Cloud Firestore. Revisa el diagnóstico.', 'error');
+        showToast('No se pudo conectar a Firebase. Revisa el diagnóstico.', 'error');
+        openCloudDiagnosticModal();
       }
     };
 
@@ -2029,8 +2210,8 @@
 
       const statusLabels = {
         cloud: { badge: 'bg-emerald-100 text-emerald-900 border-emerald-300', text: 'CONECTADO EN TIEMPO REAL A LA NUBE' },
-        syncing: { badge: 'bg-amber-100 text-amber-900 border-amber-300', text: 'SINCRONIZANDO CON EL SERVIDOR...' },
-        offline: { badge: 'bg-red-100 text-red-900 border-red-300', text: 'SIN CONEXIÓN AL SERVIDOR FIRESTORE' }
+        syncing: { badge: 'bg-amber-100 text-amber-900 border-amber-300', text: 'CONECTANDO CON FIREBASE...' },
+        offline: { badge: 'bg-red-100 text-red-900 border-red-300', text: 'SIN CONEXIÓN A CLOUD FIRESTORE' }
       };
       const st = statusLabels[cloudStatusState] || statusLabels.syncing;
 
@@ -2041,10 +2222,16 @@
         <div class="space-y-2 text-slate-700">
           <div class="flex justify-between border-b border-slate-100 pb-1.5">
             <span class="font-bold">Proyecto Firebase:</span>
-            <span class="font-mono text-azul-900">${escapeHTML(firebaseConfig.projectId)}</span>
+            <span class="font-mono text-azul-900 font-bold">${escapeHTML(firebaseConfig.projectId)}</span>
           </div>
           <div class="flex justify-between border-b border-slate-100 pb-1.5">
-            <span class="font-bold">Expedientes Sincronizados:</span>
+            <span class="font-bold">Sesión Firebase Auth:</span>
+            <span class="font-mono text-xs ${auth?.currentUser ? 'text-emerald-700 font-bold' : 'text-slate-500'}">
+              ${auth?.currentUser ? `Activa (${escapeHTML(auth.currentUser.uid.slice(0, 8))}...)` : 'Modo Público'}
+            </span>
+          </div>
+          <div class="flex justify-between border-b border-slate-100 pb-1.5">
+            <span class="font-bold">Expedientes en Nube:</span>
             <span class="font-mono font-bold text-azul-900">${allStudents.length} registros</span>
           </div>
           <div class="flex justify-between border-b border-slate-100 pb-1.5">
@@ -2053,8 +2240,18 @@
           </div>
         </div>
         ${lastCloudErrorDetail ? `
-          <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-900 text-xs">
-            <strong>Detalle técnico:</strong> ${escapeHTML(lastCloudErrorDetail)}
+          <div class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-900 text-xs space-y-2.5">
+            <div><strong>Motivo detectado:</strong> ${escapeHTML(lastCloudErrorDetail)}</div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="copyFirestoreRulesToClipboard()"
+                      class="px-3 py-1.5 rounded-lg bg-azul-900 text-white font-bold hover:bg-azul-950">
+                <i class="fa-regular fa-copy mr-1"></i> Copiar Reglas Permanentes
+              </button>
+              <a href="https://console.firebase.google.com/project/chasideceut/firestore/rules" target="_blank" rel="noopener noreferrer"
+                 class="px-3 py-1.5 rounded-lg bg-dorado-500 text-azul-950 font-extrabold hover:bg-dorado-400">
+                <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> Ir a Reglas en Firebase Console
+              </a>
+            </div>
           </div>
         ` : ''}
       `;
@@ -2503,7 +2700,8 @@
       const dim1 = topDims[0] ? `${topDims[0].name} (${topDims[0].percentage}%)` : 'Intereses Vocacionales';
       const dim2 = topDims[1] ? `${topDims[1].name} (${topDims[1].percentage}%)` : 'Aptitudes Generales';
 
-      const prefPosition = (record.hierarchicalPreferences || []).indexOf(record.assignedArea);
+      const prefsUpper = (record.hierarchicalPreferences || []).map(p => p.toUpperCase());
+      const prefPosition = prefsUpper.indexOf((record.assignedArea || '').toUpperCase());
       const prefNote = prefPosition !== -1
         ? `Además, coincide directamente con tu ${prefPosition + 1}° opción elegida en la priorización jerárquica.`
         : `Aunque elegiste otras alternativas en tu lista inicial, tus aptitudes naturales proyectan un desempeño sobresaliente en esta área.`;
@@ -2709,8 +2907,21 @@
     }
 
     async function loadAdminPinFromCloud() {
+      if (db) {
+        try {
+          const secRef = doc(db, 'artifacts', appId, 'public', 'data', 'chaside_config', 'admin_security');
+          const snap = await getDoc(secRef);
+          if (snap.exists() && snap.data()?.pin) {
+            adminCurrentPin = String(snap.data().pin);
+            localStorage.setItem('chaside_admin_pin', adminCurrentPin);
+            return;
+          }
+        } catch (_) {}
+      }
+
       try {
-        const res = await fetch(getAdminSecurityRestUrl(), { method: 'GET' });
+        const headers = await getAuthHeadersIfAvailable();
+        const res = await fetch(getAdminSecurityRestUrl(), { method: 'GET', headers });
         if (res.ok) {
           const docData = await res.json();
           const cloudPin = docData?.fields?.pin?.stringValue;
@@ -2723,15 +2934,26 @@
     }
 
     async function saveAdminPinToCloud(newPin) {
+      if (db) {
+        try {
+          const secRef = doc(db, 'artifacts', appId, 'public', 'data', 'chaside_config', 'admin_security');
+          await setDoc(secRef, { pin: newPin, updatedAt: Date.now() });
+          adminCurrentPin = newPin;
+          localStorage.setItem('chaside_admin_pin', newPin);
+          return;
+        } catch (_) {}
+      }
+
       const payload = {
         fields: {
           pin: { stringValue: newPin },
           updatedAt: { integerValue: String(Date.now()) }
         }
       };
+      const headers = { 'Content-Type': 'application/json', ...(await getAuthHeadersIfAvailable()) };
       const res = await fetch(getAdminSecurityRestUrl(), {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(payload)
       });
       if (!res.ok) {
@@ -3269,8 +3491,11 @@
     // ========================================================================
     // GENERADOR DE CONSTANCIA Y HOJA MEMBRETADA OFICIAL EN PDF
     // ========================================================================
-    function buildCertificateHTML(record, includeGroupAssignment = false) {
-      const logoUrl = window.INSTITUTIONAL_LOGO_URL || 'https://drive.google.com/thumbnail?id=1ao9olFJOvSPvgmeyLJhkD1P0Pmq_R3T2&sz=w256';
+    function buildCertificateHTML(record, includeGroupAssignment = false, forPdfCanvas = false) {
+      const logoUrl = forPdfCanvas
+        ? (window.INSTITUTIONAL_PDF_SAFE_LOGO || window.INSTITUTIONAL_FALLBACK_DATA_URL)
+        : (window.INSTITUTIONAL_LOGO_URL || window.INSTITUTIONAL_FALLBACK_DATA_URL);
+
       const explanation = buildPsychopedagogicalExplanation(record);
       const areaRankings = record.areaRankings || [];
       const chasideList = Object.values(record.chasideScores || {}).sort((a, b) => b.percentage - a.percentage);
@@ -3283,7 +3508,7 @@
           <div>
             <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #C59B27; padding-bottom: 14px;">
               <div style="display: flex; align-items: center; gap: 16px;">
-                <img src="${escapeHTML(logoUrl)}" crossorigin="anonymous" alt="Escudo Institucional" style="height: 76px; width: auto; max-width: 120px; object-fit: contain;" />
+                <img src="${escapeHTML(logoUrl)}" alt="Escudo Institucional" style="height: 76px; width: auto; max-width: 120px; object-fit: contain;" />
                 <div>
                   <div style="font-size: 10px; font-weight: 800; letter-spacing: 0.14em; color: #1A406B; text-transform: uppercase;">
                     Departamento de Orientación Vocacional y Tutorías
@@ -3444,7 +3669,7 @@
       }
 
       if (wrapper) {
-        wrapper.innerHTML = buildCertificateHTML(record, includeGroupAssignment);
+        wrapper.innerHTML = buildCertificateHTML(record, includeGroupAssignment, false);
       }
 
       if (dlBtn) {
@@ -3487,7 +3712,7 @@
       if (!sandbox) return;
 
       showToast('Generando documento oficial membretado en PDF...', 'info');
-      sandbox.innerHTML = buildCertificateHTML(record, includeGroupAssignment);
+      sandbox.innerHTML = buildCertificateHTML(record, includeGroupAssignment, true);
       const element = sandbox.firstElementChild;
 
       const imgs = Array.from(element.querySelectorAll('img'));
@@ -3497,7 +3722,7 @@
           return new Promise((resolve) => {
             img.onload = resolve;
             img.onerror = resolve;
-            setTimeout(resolve, 2000);
+            setTimeout(resolve, 1500);
           });
         })
       );
@@ -3509,7 +3734,7 @@
         margin: 0,
         filename,
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, logging: false },
+        html2canvas: { scale: 2, useCORS: true, allowTaint: false, logging: false },
         jsPDF: { unit: 'px', format: [816, 1050], orientation: 'portrait' }
       };
 
