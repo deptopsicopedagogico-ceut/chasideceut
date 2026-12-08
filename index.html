@@ -954,9 +954,8 @@
         </div>
 
         <form onsubmit="handleAdminLogin(event)" class="space-y-4">
-          <input type="password" id="admin-pin-input" required placeholder="Ingresa clave institucional"
+          <input type="password" id="admin-pin-input" required placeholder="Ingresa clave de administrador"
                  class="w-full px-4 py-3.5 rounded-xl border border-slate-300 focus:border-azul-900 text-center font-mono text-lg tracking-widest outline-none" />
-          <p class="text-[11px] text-slate-500">Clave de acceso predeterminada: <strong class="font-mono text-azul-900">2026</strong></p>
           <button type="submit"
                   class="btn-shimmer w-full py-3.5 rounded-xl bg-azul-900 hover:bg-azul-950 text-white font-bold shadow-lg transition-all">
             Ingresar al Panel de Control
@@ -1000,6 +999,12 @@
                     class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm flex items-center gap-2 transition-colors">
               <i class="fa-solid fa-file-excel"></i>
               <span>Exportar Padrón CSV</span>
+            </button>
+
+            <button onclick="openChangeAdminPinModal()"
+                    class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold border border-amber-300 flex items-center gap-2 transition-colors">
+              <i class="fa-solid fa-key text-amber-700"></i>
+              <span>Cambiar Contraseña</span>
             </button>
 
             <button onclick="logoutAdmin()"
@@ -1346,6 +1351,60 @@
     </div>
   </div>
 
+  <!-- ========================================================================
+       MODAL PARA CAMBIAR CONTRASEÑA DEL ADMINISTRADOR
+       ======================================================================== -->
+  <div id="change-admin-pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-azul-900/15 space-y-5 animate-scale-in">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-azul-900 text-dorado-300 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-key"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-extrabold text-azul-950">Cambiar Contraseña</h3>
+            <p class="text-xs text-slate-500">Actualiza la clave de acceso del administrador en la nube.</p>
+          </div>
+        </div>
+        <button onclick="closeChangeAdminPinModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="change-admin-pin-form" onsubmit="handleChangeAdminPin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Contraseña Actual *</label>
+          <input type="password" id="current-admin-pin-input" required placeholder="Ingresa tu contraseña actual"
+                 class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-azul-900 font-mono text-sm outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nueva Contraseña *</label>
+          <input type="password" id="new-admin-pin-input" required minlength="4" placeholder="Mínimo 4 caracteres"
+                 class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-azul-900 font-mono text-sm outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Confirmar Nueva Contraseña *</label>
+          <input type="password" id="confirm-admin-pin-input" required minlength="4" placeholder="Repite la nueva contraseña"
+                 class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-azul-900 font-mono text-sm outline-none" />
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeChangeAdminPinModal()"
+                  class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-100">
+            Cancelar
+          </button>
+          <button type="submit"
+                  class="px-6 py-2.5 rounded-xl bg-azul-900 hover:bg-azul-950 text-white text-xs font-bold shadow-md flex items-center gap-2">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>Guardar Nueva Contraseña</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- FOOTER INSTITUCIONAL -->
   <footer class="mt-auto border-t border-azul-900/10 bg-white/75 backdrop-blur-md py-6">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
@@ -1363,8 +1422,8 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
-    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { initializeFirestore, getFirestore, memoryLocalCache, collection, doc, setDoc, deleteDoc, onSnapshot, getDocsFromServer } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { initializeFirestore, getFirestore, memoryLocalCache, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // Configuración oficial del proyecto Firebase (chasideceut)
     const firebaseConfig = {
@@ -1379,35 +1438,21 @@
 
     const appId = 'chasideceut';
     const GROUP_CAPACITY = 30;
-    const ADMIN_SECRET_PIN = '2026';
+    const DEFAULT_ADMIN_PIN = '12345';
+    let adminCurrentPin = localStorage.getItem('chaside_admin_pin') || DEFAULT_ADMIN_PIN;
 
     let app = null;
-    let analytics = null;
     let auth = null;
     let db = null;
-    let currentUser = null;
+    let firestoreUnsubscribe = null;
+    let cloudStatusState = 'syncing'; // 'cloud' | 'syncing' | 'offline'
+    let lastCloudErrorDetail = '';
     let allStudents = [];
-    let useCloudFirestore = false;
-    let serverVerifiedOnce = false;
-    let firestoreListenerStarted = false;
-    let cloudKeepAliveTimer = null;
-    let cloudTransportMode = 'rest';
-    let cloudDiagnostic = {
-      state: 'local',
-      label: 'Conectando a la nube...',
-      lastCheck: 'Pendiente',
-      authState: 'Inicializando...',
-      transport: 'HTTPS Directo (Cloud Firestore)',
-      errorCode: '',
-      errorHelp: ''
-    };
-
-    window.currentStudentRecord = null;
     let isAdminAuthenticated = false;
     let pendingDeleteStudentId = null;
 
-    // Estado de evaluación en curso
-    let draftEvaluation = {
+    // Estado del alumno activo en evaluación
+    let activeEvaluation = {
       folio: '',
       studentName: '',
       gradeGroup: '',
@@ -1416,152 +1461,95 @@
       answers: {},
       currentBlock: 0
     };
+    window.currentStudentRecord = null;
 
     // ========================================================================
-    // CATÁLOGO OFICIAL DE LAS 7 ÁREAS DE CAPACITACIÓN INSTITUCIONAL
+    // CATÁLOGO DE LAS 7 ÁREAS DE ESPECIALIZACIÓN Y MATRIZ CHASIDE
     // ========================================================================
     const AREAS_CONFIG = [
       {
         id: 'salud',
         name: 'Higiene y Salud Comunitaria',
-        shortName: 'Higiene y Salud',
         icon: 'fa-heart-pulse',
-        color: '#0D6E6E',
-        weights: { S: 0.50, H: 0.25, E: 0.15, C: 0.05, D: 0.05, A: 0.00, I: 0.00 },
-        description: 'Promoción de la salud preventiva, primeros auxilios, epidemiología básica, nutrición y bienestar integral comunitario.',
-        competencies: 'Vocación de servicio humano, precisión clínica preventiva, empatía comunitaria y hábitos de higiene.',
-        careerOutlook: 'Enfermería, Medicina, Nutrición, Salud Pública, Odontología y Psicología Clínica.'
+        color: '#0F766E',
+        weights: { S: 0.55, I: 0.25, C: 0.10, E: 0.10 },
+        description: 'Promoción de la salud preventiva, primeros auxilios, epidemiología básica y bienestar integral comunitario.',
+        competencies: 'Vocación de servicio humano, rigor preventivo, atención clínica primaria y trabajo colaborativo en salud.'
       },
       {
         id: 'diseno',
         name: 'Diseño Gráfico',
-        shortName: 'Diseño Gráfico',
-        icon: 'fa-palette',
+        icon: 'fa-pen-nib',
         color: '#7C3AED',
-        weights: { A: 0.55, I: 0.25, H: 0.10, C: 0.10, S: 0.00, D: 0.00, E: 0.00 },
-        description: 'Creación de identidad visual, ilustración digital, composición tipográfica, producción multimedia y diseño editorial.',
-        competencies: 'Sensibilidad estética, pensamiento creativo visual, manejo de herramientas digitales y comunicación gráfica.',
-        careerOutlook: 'Diseño Gráfico, Animación Digital, Arquitectura, Diseño Industrial y Artes Visuales.'
+        weights: { A: 0.65, I: 0.20, H: 0.15 },
+        description: 'Comunicación visual, identidad corporativa, ilustración digital, composición editorial y producción multimedia.',
+        competencies: 'Sensibilidad estética, creatividad visual, dominio de herramientas gráficas y resolución conceptual.'
       },
       {
         id: 'comunicacion',
         name: 'Comunicación',
-        shortName: 'Comunicación',
         icon: 'fa-tower-broadcast',
-        color: '#0284C7',
-        weights: { H: 0.45, A: 0.30, C: 0.15, I: 0.10, S: 0.00, D: 0.00, E: 0.00 },
-        description: 'Expresión oral y escrita, periodismo digital, producción audiovisual, locución, relaciones públicas y medios.',
-        competencies: 'Fluidez verbal y escrita, pensamiento crítico, creatividad narrativa y liderazgo comunicativo.',
-        careerOutlook: 'Ciencias de la Comunicación, Periodismo, Mercadotecnia, Producción Audiovisual y Relaciones Públicas.'
+        color: '#2563EB',
+        weights: { H: 0.50, A: 0.30, C: 0.20 },
+        description: 'Producción audiovisual, periodismo digital, locución, expresión oral y gestión estratégica de medios.',
+        competencies: 'Fluidez verbal y escrita, pensamiento crítico, creatividad narrativa y liderazgo comunicativo.'
       },
       {
         id: 'turismo',
         name: 'Turismo',
-        shortName: 'Turismo',
         icon: 'fa-plane-departure',
-        color: '#D97706',
-        weights: { H: 0.35, C: 0.30, A: 0.20, E: 0.10, S: 0.05, D: 0.00, I: 0.00 },
-        description: 'Gestión de servicios turísticos, hospitalidad hotelera, patrimonio cultural, ecoturismo y organización de eventos.',
-        competencies: 'Hospitalidad y servicio al cliente, dominio de idiomas y cultura, organización logística y adaptabilidad.',
-        careerOutlook: 'Gestión Turística, Hotelería Internacional, Gastronomía, Comercio Exterior y Relaciones Internacionales.'
+        color: '#0284C7',
+        weights: { H: 0.40, C: 0.35, A: 0.15, S: 0.10 },
+        description: 'Gestión hotelera, patrimonio cultural, logística de viajes, atención al visitante y ecoturismo sustentable.',
+        competencies: 'Relaciones públicas, organización logística, empatía intercultural y dinamismo operativo.'
       },
       {
         id: 'contabilidad',
         name: 'Contabilidad',
-        shortName: 'Contabilidad',
         icon: 'fa-calculator',
-        color: '#059669',
-        weights: { C: 0.55, E: 0.30, I: 0.15, H: 0.00, A: 0.00, S: 0.00, D: 0.00 },
-        description: 'Registro financiero, estados contables, cálculo fiscal, auditoría básica, presupuestos y control patrimonial.',
-        competencies: 'Razonamiento numérico exacto, orden metodológico, análisis financiero y apego normativo.',
-        careerOutlook: 'Contaduría Pública, Finanzas, Economía, Actuaría y Auditoría Fiscal.'
+        color: '#0B1E3B',
+        weights: { C: 0.65, I: 0.25, E: 0.10 },
+        description: 'Registro contable, control fiscal, análisis de costos, auditoría financiera y gestión tributaria.',
+        competencies: 'Precisión numérica, orden metódico, apego normativo y análisis financiero estructurado.'
       },
       {
         id: 'administracion',
         name: 'Administración',
-        shortName: 'Administración',
         icon: 'fa-briefcase',
-        color: '#1E40AF',
-        weights: { C: 0.50, H: 0.25, D: 0.15, E: 0.10, A: 0.00, S: 0.00, I: 0.00 },
-        description: 'Planeación estratégica, gestión empresarial, emprendimiento, recursos humanos, mercadotecnia y liderazgo organizacional.',
-        competencies: 'Toma de decisiones, liderazgo de equipos, planeación estratégica y visión emprendedora.',
-        careerOutlook: 'Administración de Empresas, Negocios Internacionales, Derecho Corporativo y Gestión Empresarial.'
+        color: '#1D4ED8',
+        weights: { C: 0.60, H: 0.25, E: 0.15 },
+        description: 'Planeación estratégica, gestión de talento humano, emprendimiento empresarial y optimización de procesos.',
+        competencies: 'Liderazgo organizacional, toma de decisiones, visión de negocios y coordinación de equipos.'
       },
       {
         id: 'educativa',
         name: 'Intervención Educativa Obligatoria',
-        shortName: 'Intervención Educativa',
         icon: 'fa-chalkboard-user',
         color: '#B45309',
-        weights: { H: 0.55, S: 0.20, A: 0.15, C: 0.10, D: 0.00, E: 0.00, I: 0.00 },
-        description: 'Acompañamiento pedagógico, estrategias didácticas, desarrollo socioemocional, inclusión y orientación formativa.',
-        competencies: 'Vocación docente, empatía pedagógica, diseño de actividades formativas y mediación grupal.',
-        careerOutlook: 'Pedagogía, Ciencias de la Educación, Psicología Educativa, Docencia y Trabajo Social.'
+        weights: { H: 0.55, S: 0.30, A: 0.15 },
+        description: 'Didáctica formativa, acompañamiento psicopedagógico, inclusión escolar y diseño de estrategias de aprendizaje.',
+        competencies: 'Empatía pedagógica, paciencia formativa, liderazgo grupal y compromiso con el desarrollo humano.'
       }
     ];
 
-    // ========================================================================
-    // DIMENSIONES Y CLAVE PSICOMÉTRICA OFICIAL CHASIDE (98 ÍTEMS)
-    // ========================================================================
     const CHASIDE_DIMENSIONS = {
-      C: {
-        code: 'C',
-        name: 'Administrativas y Contables',
-        interests: [1, 12, 20, 53, 64, 71, 78, 85, 91, 98],
-        aptitudes: [2, 15, 46, 51],
-        desc: 'Organización, supervisión, orden, análisis numérico y liderazgo empresarial.'
-      },
-      H: {
-        code: 'H',
-        name: 'Humanísticas y Sociales',
-        interests: [9, 25, 34, 41, 56, 67, 74, 80, 89, 95],
-        aptitudes: [30, 63, 72, 86],
-        desc: 'Interés por las personas, educación, comunicación, cultura y justicia social.'
-      },
-      A: {
-        code: 'A',
-        name: 'Artísticas y Creativas',
-        interests: [3, 11, 21, 28, 36, 45, 50, 57, 81, 96],
-        aptitudes: [22, 39, 76, 82],
-        desc: 'Sensibilidad estética, diseño visual, expresión creativa e innovación gráfica.'
-      },
-      S: {
-        code: 'S',
-        name: 'Medicina y Ciencias de la Salud',
-        interests: [8, 16, 23, 33, 44, 52, 62, 70, 87, 92],
-        aptitudes: [4, 29, 40, 69],
-        desc: 'Cuidado integral de la salud, prevención sanitaria, asistencia y bienestar humano.'
-      },
-      I: {
-        code: 'I',
-        name: 'Ingeniería y Computación',
-        interests: [6, 19, 27, 38, 47, 54, 60, 75, 83, 97],
-        aptitudes: [10, 26, 59, 90],
-        desc: 'Razonamiento técnico, herramientas digitales, sistemas y resolución estructurada.'
-      },
-      D: {
-        code: 'D',
-        name: 'Defensa, Seguridad y Normatividad',
-        interests: [5, 14, 24, 31, 37, 48, 58, 65, 73, 84],
-        aptitudes: [13, 18, 43, 66],
-        desc: 'Disciplina institucional, trabajo en equipo operativo, protocolos y protección civil.'
-      },
-      E: {
-        code: 'E',
-        name: 'Ciencias Exactas y Naturales',
-        interests: [17, 32, 35, 42, 49, 61, 68, 77, 88, 93],
-        aptitudes: [7, 55, 79, 94],
-        desc: 'Investigación científica, método exacto, análisis biológico y rigor cuantitativo.'
-      }
+      C: { letter: 'C', name: 'Administrativas y Contables', interestItems: [98, 12, 64, 53, 85, 1, 78, 20, 71, 91], aptitudeItems: [15, 51, 2, 46] },
+      H: { letter: 'H', name: 'Humanísticas y Sociales', interestItems: [9, 34, 80, 25, 95, 67, 41, 74, 56, 89], aptitudeItems: [63, 30, 72, 86] },
+      A: { letter: 'A', name: 'Artísticas', interestItems: [21, 45, 96, 57, 28, 11, 50, 3, 81, 36], aptitudeItems: [22, 39, 76, 82] },
+      S: { letter: 'S', name: 'Ciencias de la Salud', interestItems: [33, 92, 70, 8, 87, 62, 23, 44, 16, 52], aptitudeItems: [69, 40, 29, 4] },
+      I: { letter: 'I', name: 'Enseñanzas Técnicas', interestItems: [75, 6, 19, 38, 60, 27, 83, 54, 47, 97], aptitudeItems: [26, 59, 90, 10] },
+      D: { letter: 'D', name: 'Defensa y Seguridad', interestItems: [84, 31, 48, 73, 5, 65, 14, 37, 58, 24], aptitudeItems: [13, 66, 18, 43] },
+      E: { letter: 'E', name: 'Ciencias Experimentales', interestItems: [77, 42, 88, 17, 93, 32, 68, 49, 35, 61], aptitudeItems: [94, 7, 79, 55] }
     };
 
+    // Inventario Oficial Completo de 98 Reactivos CHASIDE
     const CHASIDE_QUESTIONS = [
       "¿Aceptarías trabajar escribiendo artículos en la sección económica de un diario?",
-      "¿Te ofrecerías para organizar la despedida de soltero de uno de tus amigos?",
+      "¿Te ofrecerías para organizar la despedida de soltero/a de uno de tus amigos?",
       "¿Te gustaría dirigir un proyecto de urbanización en tu provincia o ciudad?",
       "¿A una frustración siempre opones un pensamiento positivo?",
       "¿Te dedicarías a socorrer a personas accidentadas o atacadas por asaltantes?",
-      "¿Cuando eras chico, te interesaba saber cómo estaban construidos tus juguetes?",
+      "¿Cuando eras chico/a, te interesaba saber cómo estaban construidos tus juguetes?",
       "¿Te interesan más los misterios de la naturaleza que los secretos de la tecnología?",
       "¿Escuchas con atención los problemas que te plantean tus amigos?",
       "¿Te ofrecerías para explicar a tus compañeros un determinado tema que ellos no entendieron?",
@@ -1572,7 +1560,7 @@
       "¿Participarías como profesional en un espectáculo de acrobacia aérea?",
       "¿Organizas tu dinero de manera que te alcance hasta el próximo cobro?",
       "¿Convences fácilmente a otras personas sobre la validez de tus argumentos?",
-      "¿Estás informado sobre los nuevos descubrimientos que se están realizando sobre la Teoría del Big Bang?",
+      "¿Estás informado sobre los nuevos descubrimientos que se están realizando sobre la Teoría del Big-Bang?",
       "¿Ante una situación de emergencia actúas rápidamente?",
       "¿Cuando tienes que resolver un problema matemático, perseveras hasta encontrar la solución?",
       "¿Si te convocara tu club preferido para planificar, organizar y dirigir un campo de deportes, aceptarías?",
@@ -1583,7 +1571,7 @@
       "¿Pasarías varias horas leyendo algún libro de tu interés?",
       "¿Planificas detalladamente tus trabajos antes de empezar?",
       "¿Entablas una relación casi personal con tu computadora?",
-      "¿Disfrutas modelando con arcilla?",
+      "¿Disfrutas modelando con arcilla o materiales plásticos?",
       "¿Ayudas habitualmente a los no videntes a cruzar la calle?",
       "¿Consideras importante que desde la escuela secundaria se fomente la actitud crítica y la participación activa?",
       "¿Aceptarías que las mujeres formaran parte de las fuerzas armadas bajo las mismas normas que los hombres?",
@@ -1600,7 +1588,7 @@
       "¿Te gustaría trabajar en un laboratorio mientras estudias?",
       "¿Arriesgarías tu vida para salvar la vida de otro que no conoces?",
       "¿Te agradaría hacer un curso de primeros auxilios?",
-      "¿Tolerarías empezar tantas veces como fuere necesario hasta obtener el logro deseado?",
+      "¿Tolerarías empezar tantas veces como fuere necesario hasta obtener el logro de un trabajo deseado?",
       "¿Distribuyes tus horarios del día adecuadamente para poder hacer todo lo planeado?",
       "¿Harías un curso para aprender a fabricar los instrumentos y/o piezas de las máquinas o aparatos con que trabajas?",
       "¿Elegirías una profesión en la que tuvieras que estar algunos meses alejado de tu familia, por ejemplo el marino?",
@@ -1609,7 +1597,7 @@
       "¿Te resulta fácil coordinar un grupo de trabajo?",
       "¿Te resultó interesante el estudio de las ciencias biológicas?",
       "¿Si una gran empresa solicita un profesional como gerente de comercialización, te sentirías a gusto desempeñando ese rol?",
-      "¿Te incluirías en un proyecto nacional de desarrollo de la principal fuente de recursos de tu región?",
+      "¿Te incluirías en un proyecto nacional de desarrollo de la principal fuente de recursos de tu provincia?",
       "¿Tienes interés por saber cuáles son las causas que determinan ciertos fenómenos, aunque saberlo no altere tu vida?",
       "¿Descubriste algún filósofo o escritor que haya expresado tus mismas ideas con antelación?",
       "¿Desearías que te regalen algún instrumento musical para tu cumpleaños?",
@@ -1620,28 +1608,28 @@
       "¿Acostumbras a leer revistas relacionadas con los últimos avances científicos y tecnológicos en el área de la salud?",
       "¿Preservar las raíces culturales de nuestro país, te parece importante y necesario?",
       "¿Te gustaría realizar una investigación que contribuyera a hacer más justa la distribución de la riqueza?",
-      "¿Te gustaría realizar tareas auxiliares en una nave, como por ejemplo izado y arriado de velas, pintura y conservación del casco?",
+      "¿Te gustaría realizar tareas auxiliares en una nave, como por ejemplo izado y arriado de velas, pintura y conservación del casco, arreglo de averías, conservación de motores, etc.?",
       "¿Crees que un país debe poseer la más alta tecnología armamentista, a cualquier precio?",
       "¿La libertad y la justicia son valores fundamentales en tu vida?",
       "¿Aceptarías hacer una práctica rentada en una industria de productos alimenticios en el sector de control de calidad?",
       "¿Consideras que la salud pública debe ser prioritaria, gratuita y eficiente para todos?",
-      "¿Te interesaría investigar sobre alguna nueva vacuna?",
-      "¿En un equipo de trabajo, prefieres el rol de coordinador?",
-      "¿En una discusión entre amigos, te ofreces como mediador?",
+      "¿Te interesaría investigar sobre alguna nueva vacuna o tratamiento médico?",
+      "¿En un equipo de trabajo, preferís el rol de coordinador?",
+      "¿En una discusión entre amigos, te ofrecés como mediador?",
       "¿Estás de acuerdo con la formación de un cuerpo de soldados profesionales?",
       "¿Lucharías por una causa justa hasta las últimas consecuencias?",
       "¿Te gustaría investigar científicamente sobre cultivos agrícolas?",
       "¿Harías un nuevo diseño de una prenda pasada de moda, ante una reunión imprevista?",
       "¿Visitarías un observatorio astronómico para conocer en acción el funcionamiento de los aparatos?",
       "¿Dirigirías el área de importación y exportación de una empresa?",
-      "¿Te inhibes al entrar a un lugar nuevo con gente desconocida?",
+      "¿Te inhibís al entrar a un lugar nuevo con gente desconocida?",
       "¿Te gratificaría el trabajar con niños?",
       "¿Harías el diseño de un afiche para una campaña contra el sida o de prevención comunitaria?",
       "¿Dirigirías un grupo de teatro independiente?",
       "¿Enviarías tu currículum a una empresa automotriz que solicita gerente para su área de producción?",
       "¿Participarías en un grupo de defensa internacional dentro de alguna fuerza armada?",
       "¿Te costearías tus estudios trabajando en una auditoría?",
-      "¿Eres de los que defiendes causas perdidas?",
+      "¿Eres de los que defiende causas perdidas?",
       "¿Ante una emergencia epidémica participarías en una campaña brindando tu ayuda?",
       "¿Sabrías responder qué significa ADN y ARN?",
       "¿Elegirías una carrera cuyo instrumento de trabajo fuere la utilización de un idioma extranjero?",
@@ -1651,13 +1639,13 @@
       "¿Te atrae investigar sobre los misterios del universo, por ejemplo los agujeros negros?",
       "¿El trabajo individual te resulta más rápido y efectivo que el trabajo grupal?",
       "¿Dedicarías parte de tu tiempo a ayudar a personas de zonas carenciadas?",
-      "¿Cuando eliges tu ropa o decoras un ambiente, tienes en cuenta la combinación de los colores, las telas o el estilo de los muebles?",
+      "¿Cuando elegís tu ropa o decorás un ambiente, tenés en cuenta la combinación de los colores, las telas o el estilo de los muebles?",
       "¿Te gustaría trabajar como profesional dirigiendo la construcción de una empresa hidroeléctrica?",
-      "¿Sabes qué es el PBI (Producto Interno Bruto)?"
+      "¿Sabés qué es el PBI (Producto Bruto Interno)?"
     ];
 
     // ========================================================================
-    // UTILIDADES GENERALES, TOASTS Y SEGURIDAD DE TEXTO
+    // UTILIDADES GENERALES Y NOTIFICACIONES
     // ========================================================================
     function escapeHTML(str) {
       if (str === null || str === undefined) return '';
@@ -1669,49 +1657,53 @@
         .replace(/'/g, '&#039;');
     }
 
-    function showToast(message, type = 'info') {
+    window.showToast = function (message, type = 'info') {
       const container = document.getElementById('toast-container');
       if (!container) return;
 
       const styles = {
-        success: 'bg-emerald-900 text-white border-emerald-500',
-        error: 'bg-red-900 text-white border-red-500',
-        warning: 'bg-amber-900 text-white border-amber-500',
-        info: 'bg-azul-950 text-white border-dorado-400'
+        success: 'bg-emerald-950 text-white border-emerald-500/40',
+        error: 'bg-red-950 text-white border-red-500/40',
+        warning: 'bg-amber-950 text-white border-amber-500/40',
+        info: 'bg-azul-950 text-white border-dorado-400/40'
       };
       const icons = {
-        success: 'fa-circle-check text-emerald-300',
-        error: 'fa-circle-exclamation text-red-300',
-        warning: 'fa-triangle-exclamation text-amber-300',
+        success: 'fa-circle-check text-emerald-400',
+        error: 'fa-circle-exclamation text-red-400',
+        warning: 'fa-triangle-exclamation text-amber-400',
         info: 'fa-circle-info text-dorado-300'
       };
 
       const toast = document.createElement('div');
-      toast.className = `pointer-events-auto p-4 rounded-2xl border-l-4 shadow-2xl flex items-start gap-3 text-xs sm:text-sm font-medium animate-scale-in ${styles[type] || styles.info}`;
+      toast.className = `pointer-events-auto rounded-2xl border px-4 py-3.5 shadow-2xl flex items-start gap-3 text-xs font-semibold animate-fade-up ${styles[type] || styles.info}`;
       toast.innerHTML = `
         <i class="fa-solid ${icons[type] || icons.info} text-base mt-0.5 shrink-0"></i>
-        <div class="flex-grow leading-snug">${escapeHTML(message)}</div>
+        <div class="leading-relaxed flex-grow">${escapeHTML(message)}</div>
       `;
       container.appendChild(toast);
 
       setTimeout(() => {
         toast.style.opacity = '0';
-        toast.style.transform = 'translateX(20px)';
+        toast.style.transform = 'translateY(-8px)';
         toast.style.transition = 'all 0.3s ease';
-        setTimeout(() => toast.remove(), 300);
+        setTimeout(() => toast.remove(), 320);
       }, 4200);
-    }
+    };
 
     function generateEasyFolio() {
-      const existingFolios = new Set(allStudents.map(s => (s.folio || '').toUpperCase()));
-      let candidate = '';
-      let tries = 0;
-      do {
-        const num = Math.floor(1000 + Math.random() * 9000);
-        candidate = `CH-26-${num}`;
-        tries++;
-      } while (existingFolios.has(candidate) && tries < 100);
-      return candidate;
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+      const c1 = chars[Math.floor(Math.random() * chars.length)];
+      const c2 = chars[Math.floor(Math.random() * chars.length)];
+      const num = Math.floor(1000 + Math.random() * 9000);
+      return `CH-26-${c1}${c2}${num}`;
+    }
+
+    function normalizeFolioInput(raw) {
+      const clean = (raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (clean.startsWith('CH26') && clean.length >= 8) {
+        return `CH-26-${clean.slice(4)}`;
+      }
+      return (raw || '').trim().toUpperCase();
     }
 
     window.copyFolioToClipboard = function (elementId) {
@@ -1722,162 +1714,17 @@
       tempInput.value = text;
       document.body.appendChild(tempInput);
       tempInput.select();
-      try {
-        document.execCommand('copy');
-        showToast(`Folio ${text} copiado al portapapeles.`, 'success');
-      } catch (_) {
-        showToast(`Tu folio es: ${text}`, 'info');
-      }
+      document.execCommand('copy');
       document.body.removeChild(tempInput);
+      showToast(`Folio ${text} copiado al portapapeles.`, 'success');
     };
 
     // ========================================================================
-    // CONEXIÓN DIRECTA Y SINCRONIZACIÓN CON CLOUD FIRESTORE (chasideceut)
+    // CONEXIÓN EN TIEMPO REAL CON CLOUD FIRESTORE (PROYECTO: chasideceut)
     // ========================================================================
-    function toFirestoreValue(val) {
-      if (val === null || val === undefined) return { nullValue: null };
-      if (typeof val === 'boolean') return { booleanValue: val };
-      if (typeof val === 'number') {
-        return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
-      }
-      if (typeof val === 'string') return { stringValue: val };
-      if (Array.isArray(val)) {
-        return { arrayValue: { values: val.map(toFirestoreValue) } };
-      }
-      if (typeof val === 'object') {
-        const fields = {};
-        Object.keys(val).forEach((k) => {
-          if (val[k] !== undefined) {
-            fields[k] = toFirestoreValue(val[k]);
-          }
-        });
-        return { mapValue: { fields } };
-      }
-      return { stringValue: String(val) };
-    }
-
-    function fromFirestoreValue(field) {
-      if (!field || typeof field !== 'object') return null;
-      if ('stringValue' in field) return field.stringValue;
-      if ('integerValue' in field) return Number(field.integerValue);
-      if ('doubleValue' in field) return Number(field.doubleValue);
-      if ('booleanValue' in field) return Boolean(field.booleanValue);
-      if ('nullValue' in field) return null;
-      if ('arrayValue' in field) {
-        return Array.isArray(field.arrayValue.values)
-          ? field.arrayValue.values.map(fromFirestoreValue)
-          : [];
-      }
-      if ('mapValue' in field) {
-        return fromFirestoreFields(field.mapValue.fields || {});
-      }
-      return null;
-    }
-
-    function fromFirestoreFields(fields) {
-      const obj = {};
-      if (!fields) return obj;
-      Object.keys(fields).forEach((k) => {
-        obj[k] = fromFirestoreValue(fields[k]);
-      });
-      return obj;
-    }
-
-    function getFirestoreRestCollectionUrl() {
-      return `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/artifacts/${appId}/public/data/chaside_evaluations`;
-    }
-
-    async function fetchStudentsViaCloudRest() {
-      const baseUrl = `${getFirestoreRestCollectionUrl()}?pageSize=500&key=${encodeURIComponent(firebaseConfig.apiKey)}`;
-      let response = await fetch(baseUrl, { method: 'GET' });
-
-      if (!response.ok && currentUser) {
-        try {
-          const token = await currentUser.getIdToken();
-          if (token) {
-            response = await fetch(baseUrl, {
-              method: 'GET',
-              headers: { 'Authorization': `Bearer ${token}` }
-            });
-          }
-        } catch (_) {}
-      }
-
-      if (!response.ok) {
-        const errPayload = await response.json().catch(() => ({}));
-        const statusMsg = errPayload?.error?.status || `HTTP_${response.status}`;
-        const err = new Error(errPayload?.error?.message || `Error HTTP ${response.status}`);
-        err.code = statusMsg === 'PERMISSION_DENIED' ? 'permission-denied'
-                 : statusMsg === 'NOT_FOUND' ? 'not-found'
-                 : statusMsg.toLowerCase();
-        throw err;
-      }
-
-      const data = await response.json();
-      const docs = Array.isArray(data.documents) ? data.documents : [];
-      const list = docs.map((docItem) => {
-        const nameParts = (docItem.name || '').split('/');
-        const docId = nameParts[nameParts.length - 1];
-        const parsed = fromFirestoreFields(docItem.fields || {});
-        return { id: docId, ...parsed };
-      });
-      list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      return list;
-    }
-
-    async function writeStudentViaCloudRest(record) {
-      const docUrl = `${getFirestoreRestCollectionUrl()}/${encodeURIComponent(record.id)}?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
-      const payload = { fields: {} };
-      Object.keys(record).forEach((k) => {
-        if (record[k] !== undefined) {
-          payload.fields[k] = toFirestoreValue(record[k]);
-        }
-      });
-
-      const headers = { 'Content-Type': 'application/json' };
-      if (currentUser) {
-        try {
-          const token = await currentUser.getIdToken();
-          if (token) headers['Authorization'] = `Bearer ${token}`;
-        } catch (_) {}
-      }
-
-      const response = await fetch(docUrl, {
-        method: 'PATCH',
-        headers,
-        body: JSON.stringify(payload)
-      });
-
-      if (!response.ok) {
-        const errPayload = await response.json().catch(() => ({}));
-        throw new Error(errPayload?.error?.message || `Error al guardar en Firestore (${response.status})`);
-      }
-      return true;
-    }
-
-    async function deleteStudentViaCloudRest(docId) {
-      const docUrl = `${getFirestoreRestCollectionUrl()}/${encodeURIComponent(docId)}?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
-      const headers = {};
-      if (currentUser) {
-        try {
-          const token = await currentUser.getIdToken();
-          if (token) headers['Authorization'] = `Bearer ${token}`;
-        } catch (_) {}
-      }
-      const response = await fetch(docUrl, { method: 'DELETE', headers });
-      if (!response.ok && response.status !== 404) {
-        const errPayload = await response.json().catch(() => ({}));
-        throw new Error(errPayload?.error?.message || `Error al eliminar en Firestore (${response.status})`);
-      }
-      return true;
-    }
-
-    function updateFirebaseStatusBadge(state, label, errorCode = '', errorHelp = '') {
-      cloudDiagnostic.state = state;
-      cloudDiagnostic.label = label;
-      cloudDiagnostic.lastCheck = new Date().toLocaleTimeString('es-MX');
-      cloudDiagnostic.errorCode = errorCode;
-      cloudDiagnostic.errorHelp = errorHelp;
+    function updateCloudIndicatorUI(state, detailMsg = '') {
+      cloudStatusState = state;
+      if (detailMsg) lastCloudErrorDetail = detailMsg;
 
       const globalBadge = document.getElementById('global-cloud-status');
       const adminBadge = document.getElementById('firebase-status-badge');
@@ -1885,222 +1732,179 @@
       const alertMsg = document.getElementById('cloud-alert-message');
 
       const configMap = {
-        connected: {
-          globalClass: 'px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-xs font-bold flex items-center gap-2 shadow-sm transition-all cursor-pointer hover:opacity-90',
-          adminClass: 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-bold flex items-center gap-2 cursor-pointer hover:opacity-90',
-          pingColor: 'bg-emerald-400',
-          dotColor: 'bg-emerald-500'
+        cloud: {
+          classes: 'border-emerald-300 bg-emerald-50 text-emerald-900',
+          ping: 'bg-emerald-400',
+          dot: 'bg-emerald-500',
+          label: 'Conectado a la nube'
         },
-        local: {
-          globalClass: 'px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-bold flex items-center gap-2 shadow-sm transition-all cursor-pointer hover:opacity-90',
-          adminClass: 'px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold flex items-center gap-2 cursor-pointer hover:opacity-90',
-          pingColor: 'bg-amber-400',
-          dotColor: 'bg-amber-500'
+        syncing: {
+          classes: 'border-amber-300 bg-amber-50 text-amber-900',
+          ping: 'bg-amber-400',
+          dot: 'bg-amber-500',
+          label: 'Sincronizando nube...'
         },
         offline: {
-          globalClass: 'px-3 py-2 rounded-xl border border-red-300 bg-red-50 text-red-900 text-xs font-bold flex items-center gap-2 shadow-sm transition-all cursor-pointer hover:opacity-90',
-          adminClass: 'px-3 py-1 rounded-full bg-red-100 text-red-900 border border-red-300 text-xs font-bold flex items-center gap-2 cursor-pointer hover:opacity-90',
-          pingColor: 'bg-red-400',
-          dotColor: 'bg-red-600'
+          classes: 'border-red-300 bg-red-50 text-red-900',
+          ping: 'bg-red-400',
+          dot: 'bg-red-500',
+          label: 'Sin conexión a la nube'
         }
       };
 
-      const cfg = configMap[state] || configMap.local;
+      const cfg = configMap[state] || configMap.syncing;
 
       if (globalBadge) {
-        globalBadge.className = cfg.globalClass;
+        globalBadge.className = `px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-2 shadow-sm transition-all cursor-pointer hover:opacity-90 ${cfg.classes}`;
         globalBadge.innerHTML = `
           <span class="relative flex h-2.5 w-2.5 shrink-0">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full ${cfg.pingColor} opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-2.5 w-2.5 ${cfg.dotColor}"></span>
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full ${cfg.ping} opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 ${cfg.dot}"></span>
           </span>
-          <span class="hidden lg:inline">${escapeHTML(label)}</span>
+          <span class="hidden lg:inline">${cfg.label}</span>
         `;
       }
 
       if (adminBadge) {
-        adminBadge.className = cfg.adminClass;
+        adminBadge.className = `px-3 py-1 rounded-full border text-xs font-bold flex items-center gap-2 cursor-pointer hover:opacity-90 ${cfg.classes}`;
         adminBadge.innerHTML = `
           <span class="relative flex h-2.5 w-2.5 shrink-0">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full ${cfg.pingColor} opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-2.5 w-2.5 ${cfg.dotColor}"></span>
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full ${cfg.ping} opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 ${cfg.dot}"></span>
           </span>
-          <span>${escapeHTML(label)}</span>
+          <span>${cfg.label}</span>
         `;
       }
 
-      if (alertBanner && alertMsg) {
-        if (state === 'offline' && errorHelp) {
-          alertMsg.textContent = errorHelp;
+      if (alertBanner) {
+        if (state === 'offline') {
           alertBanner.classList.remove('hidden');
+          if (alertMsg && lastCloudErrorDetail) {
+            alertMsg.textContent = lastCloudErrorDetail;
+          }
         } else {
           alertBanner.classList.add('hidden');
         }
       }
-
-      renderCloudDiagnosticModalBody();
     }
 
-    function renderCloudDiagnosticModalBody() {
-      const body = document.getElementById('cloud-diagnostic-body');
-      if (!body) return;
-
-      const statusColors = {
-        connected: 'bg-emerald-50 border-emerald-300 text-emerald-950',
-        local: 'bg-amber-50 border-amber-300 text-amber-950',
-        offline: 'bg-red-50 border-red-300 text-red-950'
-      };
-
-      const rulesSnippet = `rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /{document=**} {\n      allow read, write: if request.time < timestamp.date(2027, 1, 7);\n    }\n  }\n}`;
-
-      body.innerHTML = `
-        <div class="p-4 rounded-2xl border ${statusColors[cloudDiagnostic.state] || statusColors.local} space-y-1">
-          <p class="font-extrabold text-sm">${escapeHTML(cloudDiagnostic.label)}</p>
-          <p class="text-xs opacity-80">Última verificación: ${escapeHTML(cloudDiagnostic.lastCheck)} • Canal: ${escapeHTML(cloudDiagnostic.transport)}</p>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3 text-xs">
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <span class="text-slate-500 block font-semibold">Expedientes en Nube</span>
-            <strong class="text-azul-950 text-base">${allStudents.length} registros</strong>
-          </div>
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <span class="text-slate-500 block font-semibold">Autenticación</span>
-            <strong class="text-azul-950">${escapeHTML(cloudDiagnostic.authState)}</strong>
-          </div>
-        </div>
-
-        ${cloudDiagnostic.errorHelp ? `
-          <div class="p-3.5 rounded-2xl bg-amber-50/95 border border-amber-300 text-xs text-slate-800 space-y-2.5">
-            <p class="font-extrabold text-amber-950">Diagnóstico (${escapeHTML(cloudDiagnostic.errorCode)}):</p>
-            <p>${escapeHTML(cloudDiagnostic.errorHelp)}</p>
-            <div class="pt-1 space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-slate-700">Reglas compatibles en Firestore:</span>
-                <button type="button" onclick="copyFirestoreRulesSnippet()" class="px-2.5 py-1 rounded-lg bg-azul-900 text-white font-bold text-[11px]">Copiar Reglas</button>
-              </div>
-              <pre id="firestore-rules-pre" class="p-2.5 rounded-xl bg-slate-900 text-emerald-300 font-mono text-[11px] overflow-x-auto">${escapeHTML(rulesSnippet)}</pre>
-            </div>
-          </div>
-        ` : `
-          <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950">
-            <i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i>
-            Sincronización activa con <strong>Cloud Firestore (chasideceut)</strong>. Todos los registros, ediciones y eliminaciones se guardan directamente en la nube.
-          </div>
-        `}
-      `;
+    function getFirestoreRestBaseUrl() {
+      return `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/artifacts/${appId}/public/data/chaside_evaluations`;
     }
 
-    window.copyFirestoreRulesSnippet = function () {
-      const pre = document.getElementById('firestore-rules-pre');
-      if (!pre) return;
-      const temp = document.createElement('textarea');
-      temp.value = pre.textContent;
-      document.body.appendChild(temp);
-      temp.select();
-      try {
-        document.execCommand('copy');
-        showToast('Reglas de Firestore copiadas al portapapeles.', 'success');
-      } catch (_) {}
-      document.body.removeChild(temp);
-    };
-
-    window.openCloudDiagnosticModal = function () {
-      renderCloudDiagnosticModalBody();
-      const modal = document.getElementById('cloud-diagnostic-modal');
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
+    function parseFirestoreRestValue(valObj) {
+      if (!valObj) return null;
+      if ('stringValue' in valObj) return valObj.stringValue;
+      if ('integerValue' in valObj) return Number(valObj.integerValue);
+      if ('doubleValue' in valObj) return Number(valObj.doubleValue);
+      if ('booleanValue' in valObj) return Boolean(valObj.booleanValue);
+      if ('arrayValue' in valObj) {
+        return (valObj.arrayValue.values || []).map(parseFirestoreRestValue);
       }
-    };
-
-    window.closeCloudDiagnosticModal = function () {
-      const modal = document.getElementById('cloud-diagnostic-modal');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+      if ('mapValue' in valObj) {
+        const res = {};
+        const fields = valObj.mapValue.fields || {};
+        Object.keys(fields).forEach((k) => {
+          res[k] = parseFirestoreRestValue(fields[k]);
+        });
+        return res;
       }
-    };
+      return null;
+    }
 
-    window.testCloudConnectionNow = async function () {
-      updateFirebaseStatusBadge('local', 'Verificando nube...');
-      const ok = await verifyServerRoundtrip();
-      if (ok) {
-        showToast('Conexión verificada en tiempo real con Cloud Firestore (chasideceut).', 'success');
-        if (db && !firestoreListenerStarted) {
-          subscribeToStudentsCollection();
-        }
-      } else {
-        showToast('No se pudo conectar con Cloud Firestore. Revisa el diagnóstico.', 'error');
+    function toFirestoreRestValue(val) {
+      if (val === null || val === undefined) return { nullValue: null };
+      if (typeof val === 'string') return { stringValue: val };
+      if (typeof val === 'boolean') return { booleanValue: val };
+      if (typeof val === 'number') {
+        return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
       }
-    };
+      if (Array.isArray(val)) {
+        return { arrayValue: { values: val.map(toFirestoreRestValue) } };
+      }
+      if (typeof val === 'object') {
+        const fields = {};
+        Object.keys(val).forEach((k) => {
+          fields[k] = toFirestoreRestValue(val[k]);
+        });
+        return { mapValue: { fields } };
+      }
+      return { stringValue: String(val) };
+    }
+
+    async function fetchAllStudentsFromRestServer() {
+      const url = `${getFirestoreRestBaseUrl()}?pageSize=500&key=${encodeURIComponent(firebaseConfig.apiKey)}`;
+      const response = await fetch(url, { method: 'GET' });
+      if (!response.ok) {
+        const errJson = await response.json().catch(() => ({}));
+        const msg = errJson?.error?.message || `HTTP ${response.status}`;
+        throw new Error(msg);
+      }
+      const data = await response.json();
+      const docs = data.documents || [];
+      return docs.map((d) => {
+        const parsed = parseFirestoreRestValue({ mapValue: { fields: d.fields || {} } }) || {};
+        const docId = d.name.split('/').pop();
+        return { id: parsed.id || docId, ...parsed };
+      });
+    }
 
     async function verifyServerRoundtrip() {
       if (!navigator.onLine) {
-        serverVerifiedOnce = false;
-        updateFirebaseStatusBadge('offline', 'Sin conexión a internet', 'offline', 'Sin conexión a internet en este dispositivo.');
+        updateCloudIndicatorUI('offline', 'El navegador no tiene conexión a Internet.');
         return false;
       }
 
       try {
-        const list = await fetchStudentsViaCloudRest();
-        allStudents = list;
-        useCloudFirestore = true;
-        serverVerifiedOnce = true;
-        if (cloudTransportMode !== 'sdk' || !firestoreListenerStarted) {
-          cloudTransportMode = 'rest';
-          cloudDiagnostic.transport = 'HTTPS Directo (Cloud Firestore)';
-        }
-        updateFirebaseStatusBadge('connected', 'Conectado a la nube');
-
-        if (window.currentStudentRecord) {
-          const updatedActive = allStudents.find(s => s.id === window.currentStudentRecord.id);
-          if (updatedActive) window.currentStudentRecord = updatedActive;
-        }
-        refreshAllViews();
+        const serverRecords = await fetchAllStudentsFromRestServer();
+        allStudents = serverRecords.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        lastCloudErrorDetail = '';
+        updateCloudIndicatorUI('cloud');
+        if (isAdminAuthenticated) renderAdminDashboard();
         return true;
-      } catch (restErr) {
-        if (db) {
-          try {
-            const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'chaside_evaluations');
-            const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout-sdk')), 5000));
-            const serverSnap = await Promise.race([getDocsFromServer(colRef), timeoutPromise]);
+      } catch (err) {
+        console.warn('Verificación directa Cloud Firestore:', err);
+        updateCloudIndicatorUI('offline', `Error en Firestore (${firebaseConfig.projectId}): ${err.message}`);
+        return false;
+      }
+    }
+
+    function subscribeToStudentsCollection() {
+      if (!db || firestoreUnsubscribe) return;
+      try {
+        const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'chaside_evaluations');
+        firestoreUnsubscribe = onSnapshot(
+          colRef,
+          (snapshot) => {
             const list = [];
-            serverSnap.forEach((docSnap) => {
+            snapshot.forEach((docSnap) => {
               list.push({ id: docSnap.id, ...docSnap.data() });
             });
-            list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            allStudents = list;
-            useCloudFirestore = true;
-            serverVerifiedOnce = true;
-            cloudTransportMode = 'sdk';
-            cloudDiagnostic.transport = 'SDK Tiempo Real (Firestore)';
-            updateFirebaseStatusBadge('connected', 'Conectado a la nube');
-            refreshAllViews();
-            return true;
-          } catch (_) {}
-        }
-
-        console.error('Fallo verificación con Cloud Firestore:', restErr);
-        serverVerifiedOnce = false;
-        const code = restErr?.code || 'network-error';
-        let helpMsg = 'Verifica tu conexión a internet o que Cloud Firestore esté activo en Firebase Console (chasideceut).';
-        let shortBadge = 'Sin conexión a la nube';
-        if (code === 'permission-denied') {
-          shortBadge = 'Permisos Firestore (Clic)';
-          helpMsg = 'Las reglas de seguridad de Cloud Firestore en chasideceut están bloqueando la lectura/escritura. Asegúrate de haber pulsado "Publicar" en Firebase Console.';
-        } else if (code === 'not-found') {
-          shortBadge = 'Crear Firestore (Clic)';
-          helpMsg = 'La base de datos Cloud Firestore aún no ha sido creada en el proyecto chasideceut. Créala en Firebase Console > Build > Firestore Database.';
-        }
-        updateFirebaseStatusBadge('offline', shortBadge, code, helpMsg);
-        return false;
+            allStudents = list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            if (navigator.onLine) {
+              updateCloudIndicatorUI('cloud');
+            }
+            if (isAdminAuthenticated) renderAdminDashboard();
+          },
+          (err) => {
+            console.warn('onSnapshot fallback a REST:', err);
+          }
+        );
+      } catch (e) {
+        console.warn('No se pudo suscribir onSnapshot:', e);
       }
     }
 
     function startCloudKeepAlive() {
-      if (cloudKeepAliveTimer) clearInterval(cloudKeepAliveTimer);
-      cloudKeepAliveTimer = setInterval(() => {
+      window.addEventListener('online', () => {
+        updateCloudIndicatorUI('syncing');
+        verifyServerRoundtrip();
+      });
+      window.addEventListener('offline', () => {
+        updateCloudIndicatorUI('offline', 'Sin conexión a Internet en este equipo.');
+      });
+
+      setInterval(() => {
         if (navigator.onLine) {
           verifyServerRoundtrip();
         }
@@ -2108,26 +1912,12 @@
     }
 
     async function initDatabase() {
-      window.addEventListener('offline', () => {
-        serverVerifiedOnce = false;
-        updateFirebaseStatusBadge('offline', 'Sin conexión a internet', 'offline', 'Se perdió la conexión de red en el dispositivo.');
-        showToast('Se perdió la conexión a internet. Reconectando con la nube...', 'error');
-      });
-
-      window.addEventListener('online', () => {
-        updateFirebaseStatusBadge('local', 'Reconectando a la nube...');
-        testCloudConnectionNow();
-      });
-
-      if (!navigator.onLine) {
-        updateFirebaseStatusBadge('offline', 'Sin conexión a internet', 'offline', 'Sin conexión a internet.');
-      } else {
-        updateFirebaseStatusBadge('local', 'Conectando a la nube...');
-      }
-
+      updateCloudIndicatorUI('syncing');
       try {
         app = initializeApp(firebaseConfig);
-        auth = getAuth(app);
+        try {
+          getAnalytics(app);
+        } catch (_) {}
 
         try {
           db = initializeFirestore(app, {
@@ -2139,84 +1929,46 @@
         }
 
         try {
-          analytics = getAnalytics(app);
+          auth = getAuth(app);
+          signInAnonymously(auth).catch(() => {});
         } catch (_) {}
-
-        onAuthStateChanged(auth, (user) => {
-          currentUser = user;
-          if (user) {
-            cloudDiagnostic.authState = `Activa (${user.uid.slice(0, 8)}...)`;
-            if (!serverVerifiedOnce) {
-              verifyServerRoundtrip();
-            }
-          }
-        });
-
-        signInAnonymously(auth).catch((authErr) => {
-          cloudDiagnostic.authState = `Acceso directo (${authErr?.code || 'sin auth anónima'})`;
-        });
       } catch (err) {
-        console.warn('SDK secundario de Firebase en modo directo HTTPS:', err);
+        console.error('Error inicializando Firebase SDK:', err);
       }
 
       const initialCloudOk = await verifyServerRoundtrip();
-      if (initialCloudOk && db) {
-        subscribeToStudentsCollection();
+      if (initialCloudOk) {
+        await loadAdminPinFromCloud();
+        if (db) {
+          subscribeToStudentsCollection();
+        }
       }
 
       startCloudKeepAlive();
     }
 
-    function subscribeToStudentsCollection() {
-      if (!db || firestoreListenerStarted) return;
-      firestoreListenerStarted = true;
-      const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'chaside_evaluations');
-
-      onSnapshot(
-        colRef,
-        { includeMetadataChanges: true },
-        (snapshot) => {
-          if (!snapshot.metadata.fromCache) {
-            serverVerifiedOnce = true;
-            cloudTransportMode = 'sdk';
-            cloudDiagnostic.transport = 'SDK Tiempo Real (Firestore)';
-            updateFirebaseStatusBadge('connected', 'Conectado a la nube');
-
-            const list = [];
-            snapshot.forEach((docSnap) => {
-              list.push({ id: docSnap.id, ...docSnap.data() });
-            });
-            list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            allStudents = list;
-
-            if (window.currentStudentRecord) {
-              const updatedActive = allStudents.find(s => s.id === window.currentStudentRecord.id);
-              if (updatedActive) {
-                window.currentStudentRecord = updatedActive;
-              }
-            }
-            refreshAllViews();
-          }
-        },
-        (error) => {
-          console.warn('Canal WebChannel secundario no disponible, manteniendo HTTPS Directo:', error);
-          firestoreListenerStarted = false;
-        }
-      );
-    }
-
     async function persistStudentRecord(record) {
-      if (!navigator.onLine) {
-        showToast('Sin conexión a internet. Conéctate para guardar en la nube.', 'error');
-        throw new Error('Sin conexión a internet');
+      updateCloudIndicatorUI('syncing');
+      const docUrl = `${getFirestoreRestBaseUrl()}/${encodeURIComponent(record.id)}?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
+      const payload = toFirestoreRestValue(record);
+
+      const response = await fetch(docUrl, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields: payload.mapValue.fields })
+      });
+
+      if (!response.ok) {
+        const errJson = await response.json().catch(() => ({}));
+        const msg = errJson?.error?.message || `HTTP ${response.status}`;
+        updateCloudIndicatorUI('offline', `No se pudo guardar en la nube: ${msg}`);
+        throw new Error(msg);
       }
 
-      await writeStudentViaCloudRest(record);
-
-      if (db && cloudTransportMode === 'sdk') {
+      if (db) {
         try {
           const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'chaside_evaluations', record.id);
-          await setDoc(docRef, record, { merge: true });
+          await setDoc(docRef, record);
         } catch (_) {}
       }
 
@@ -2226,20 +1978,24 @@
       } else {
         allStudents.unshift(record);
       }
-      serverVerifiedOnce = true;
-      updateFirebaseStatusBadge('connected', 'Conectado a la nube');
-      refreshAllViews();
+
+      updateCloudIndicatorUI('cloud');
+      if (isAdminAuthenticated) renderAdminDashboard();
     }
 
     async function removeStudentRecord(studentId) {
-      if (!navigator.onLine) {
-        showToast('Sin conexión a internet. No se puede eliminar en la nube.', 'error');
-        throw new Error('Sin conexión a internet');
+      updateCloudIndicatorUI('syncing');
+      const docUrl = `${getFirestoreRestBaseUrl()}/${encodeURIComponent(studentId)}?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
+      const response = await fetch(docUrl, { method: 'DELETE' });
+
+      if (!response.ok) {
+        const errJson = await response.json().catch(() => ({}));
+        const msg = errJson?.error?.message || `HTTP ${response.status}`;
+        updateCloudIndicatorUI('offline', `No se pudo eliminar en la nube: ${msg}`);
+        throw new Error(msg);
       }
 
-      await deleteStudentViaCloudRest(studentId);
-
-      if (db && cloudTransportMode === 'sdk') {
+      if (db) {
         try {
           const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'chaside_evaluations', studentId);
           await deleteDoc(docRef);
@@ -2247,200 +2003,137 @@
       }
 
       allStudents = allStudents.filter(s => s.id !== studentId);
-      serverVerifiedOnce = true;
-      updateFirebaseStatusBadge('connected', 'Conectado a la nube');
-      refreshAllViews();
+      updateCloudIndicatorUI('cloud');
+      if (isAdminAuthenticated) renderAdminDashboard();
     }
 
-    function refreshAllViews() {
-      if (isAdminAuthenticated) {
-        renderAdminDashboard();
-      }
-      const lookupContainer = document.getElementById('lookup-result-container');
-      const lookupInput = document.getElementById('lookup-folio-input');
-      if (lookupContainer && !lookupContainer.classList.contains('hidden') && lookupInput && lookupInput.value.trim()) {
-        const found = findStudentByFolioNormalized(lookupInput.value.trim());
-        if (found) {
-          renderLookupResult(found);
+    window.testCloudConnectionNow = async function () {
+      updateCloudIndicatorUI('syncing');
+      const ok = await verifyServerRoundtrip();
+      if (ok) {
+        await loadAdminPinFromCloud();
+        if (db) subscribeToStudentsCollection();
+        showToast('Conexión verificada con Cloud Firestore (chasideceut).', 'success');
+        const diagBody = document.getElementById('cloud-diagnostic-body');
+        if (diagBody && !document.getElementById('cloud-diagnostic-modal').classList.contains('hidden')) {
+          openCloudDiagnosticModal();
         }
-      }
-    }
-
-    // ========================================================================
-    // ALGORITMO DE CLASIFICACIÓN CHASIDE, ÉXITO VOCACIONAL Y GRUPOS DE 30
-    // ========================================================================
-    function computeChasideProfile(answersObj, hierarchicalPrefs = []) {
-      const chasideScores = {};
-      Object.keys(CHASIDE_DIMENSIONS).forEach((letter) => {
-        const dim = CHASIDE_DIMENSIONS[letter];
-        let interestHits = 0;
-        dim.interests.forEach((qNum) => {
-          if (answersObj[qNum] === true || answersObj[String(qNum)] === true) {
-            interestHits++;
-          }
-        });
-
-        let aptitudeHits = 0;
-        dim.aptitudes.forEach((qNum) => {
-          if (answersObj[qNum] === true || answersObj[String(qNum)] === true) {
-            aptitudeHits++;
-          }
-        });
-
-        const totalHits = interestHits + aptitudeHits;
-        const pct = Math.round((totalHits / 14) * 100);
-        chasideScores[letter] = {
-          letter,
-          name: dim.name,
-          interests: interestHits,
-          aptitudes: aptitudeHits,
-          total: totalHits,
-          percentage: pct
-        };
-      });
-
-      const areaRankings = AREAS_CONFIG.map((area) => {
-        let weightedSum = 0;
-        Object.keys(area.weights).forEach((letter) => {
-          weightedSum += (chasideScores[letter]?.percentage || 0) * area.weights[letter];
-        });
-
-        const prefIndex = hierarchicalPrefs.indexOf(area.name);
-        let prefBonus = 0;
-        if (prefIndex === 0) prefBonus = 8;
-        else if (prefIndex === 1) prefBonus = 5;
-        else if (prefIndex === 2) prefBonus = 2;
-
-        const finalScore = Math.min(99, Math.max(12, Math.round(weightedSum + prefBonus)));
-        return {
-          areaId: area.id,
-          areaName: area.name,
-          shortName: area.shortName,
-          color: area.color,
-          basePsychometric: Math.round(weightedSum),
-          preferenceRank: prefIndex >= 0 ? prefIndex + 1 : null,
-          score: finalScore
-        };
-      });
-
-      areaRankings.sort((a, b) => b.score - a.score);
-      const bestArea = areaRankings[0];
-
-      return {
-        chasideScores,
-        areaRankings,
-        assignedArea: bestArea.areaName,
-        successRate: bestArea.score
-      };
-    }
-
-    function autoAssignGroupForArea(areaName, excludeStudentId = null) {
-      const studentsInArea = allStudents.filter(
-        s => s.assignedArea === areaName && s.id !== excludeStudentId
-      );
-      const groupCounts = {};
-      studentsInArea.forEach((s) => {
-        const g = s.assignedGroup || 'GRUPO 1';
-        groupCounts[g] = (groupCounts[g] || 0) + 1;
-      });
-
-      let groupIndex = 1;
-      while (true) {
-        const label = `GRUPO ${groupIndex}`;
-        const count = groupCounts[label] || 0;
-        if (count < GROUP_CAPACITY) {
-          return label;
-        }
-        groupIndex++;
-      }
-    }
-
-    function buildPsychopedagogicalExplanation(record) {
-      const areaMeta = AREAS_CONFIG.find(a => a.name === record.assignedArea) || AREAS_CONFIG[0];
-      const sortedDims = Object.values(record.chasideScores || {}).sort((a, b) => b.percentage - a.percentage);
-      const topDim1 = sortedDims[0] || { name: 'Administrativas y Contables', percentage: 80, interests: 8, aptitudes: 3 };
-      const topDim2 = sortedDims[1] || { name: 'Humanísticas y Sociales', percentage: 70, interests: 7, aptitudes: 3 };
-
-      const prefs = record.hierarchicalPreferences || [];
-      const rankInPrefs = prefs.indexOf(record.assignedArea);
-      let prefAlignmentText = '';
-      if (rankInPrefs === 0) {
-        prefAlignmentText = `Existe una coincidencia sobresaliente entre tu vocación natural y tu 1ª elección jerárquica (${record.assignedArea}), lo que multiplica tu motivación intrínseca y permanencia académica.`;
-      } else if (rankInPrefs > 0) {
-        prefAlignmentText = `Esta especialidad forma parte de tu selección jerárquica personal (${rankInPrefs + 1}ª opción elegida), complementando tus intereses declarados con tus mayores aptitudes psicométricas.`;
       } else {
-        prefAlignmentText = `Aunque seleccionaste otras opciones en tu jerarquía inicial, tus respuestas en los 98 reactivos revelan que en ${record.assignedArea} posees las mayores capacidades naturales y proyección de éxito.`;
+        showToast('No se pudo conectar a Cloud Firestore. Revisa el diagnóstico.', 'error');
       }
+    };
 
-      return {
-        headline: `Compatibilidad Predictiva del ${record.successRate}% en ${record.assignedArea}`,
-        summary: `Tus puntajes más altos en la prueba CHASIDE se concentran en las dimensiones ${topDim1.name} (${topDim1.percentage}%, con ${topDim1.interests}/10 en intereses y ${topDim1.aptitudes}/4 en aptitudes) y ${topDim2.name} (${topDim2.percentage}%). ${prefAlignmentText}`,
-        competencies: areaMeta.competencies,
-        careerOutlook: areaMeta.careerOutlook
+    window.openCloudDiagnosticModal = function () {
+      const body = document.getElementById('cloud-diagnostic-body');
+      if (!body) return;
+
+      const statusLabels = {
+        cloud: { badge: 'bg-emerald-100 text-emerald-900 border-emerald-300', text: 'CONECTADO EN TIEMPO REAL A LA NUBE' },
+        syncing: { badge: 'bg-amber-100 text-amber-900 border-amber-300', text: 'SINCRONIZANDO CON EL SERVIDOR...' },
+        offline: { badge: 'bg-red-100 text-red-900 border-red-300', text: 'SIN CONEXIÓN AL SERVIDOR FIRESTORE' }
       };
-    }
+      const st = statusLabels[cloudStatusState] || statusLabels.syncing;
+
+      body.innerHTML = `
+        <div class="p-3.5 rounded-2xl border ${st.badge} font-extrabold text-center">
+          ${st.text}
+        </div>
+        <div class="space-y-2 text-slate-700">
+          <div class="flex justify-between border-b border-slate-100 pb-1.5">
+            <span class="font-bold">Proyecto Firebase:</span>
+            <span class="font-mono text-azul-900">${escapeHTML(firebaseConfig.projectId)}</span>
+          </div>
+          <div class="flex justify-between border-b border-slate-100 pb-1.5">
+            <span class="font-bold">Expedientes Sincronizados:</span>
+            <span class="font-mono font-bold text-azul-900">${allStudents.length} registros</span>
+          </div>
+          <div class="flex justify-between border-b border-slate-100 pb-1.5">
+            <span class="font-bold">Red del Navegador:</span>
+            <span class="font-bold ${navigator.onLine ? 'text-emerald-700' : 'text-red-700'}">${navigator.onLine ? 'En línea (Online)' : 'Desconectado'}</span>
+          </div>
+        </div>
+        ${lastCloudErrorDetail ? `
+          <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-900 text-xs">
+            <strong>Detalle técnico:</strong> ${escapeHTML(lastCloudErrorDetail)}
+          </div>
+        ` : ''}
+      `;
+
+      const modal = document.getElementById('cloud-diagnostic-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeCloudDiagnosticModal = function () {
+      const modal = document.getElementById('cloud-diagnostic-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    };
 
     // ========================================================================
-    // NAVEGACIÓN ENTRE VISTAS Y CATÁLOGO INICIAL
+    // NAVEGACIÓN ENTRE VISTAS PRINCIPALES
     // ========================================================================
     window.navigateTo = function (viewName) {
-      ['view-home', 'view-test', 'view-lookup', 'view-admin'].forEach((id) => {
-        const el = document.getElementById(id);
+      const views = ['home', 'test', 'lookup', 'admin'];
+      views.forEach((v) => {
+        const el = document.getElementById(`view-${v}`);
         if (el) el.classList.add('hidden');
       });
 
-      const target = document.getElementById(`view-${viewName}`);
-      if (target) target.classList.remove('hidden');
+      const activeView = document.getElementById(`view-${viewName}`);
+      if (activeView) activeView.classList.remove('hidden');
 
-      const activeBtnClass = 'px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-azul-900 text-white shadow-md shadow-azul-900/25';
-      const inactiveBtnClass = 'px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 text-slate-700 hover:bg-azul-50 hover:text-azul-900';
-
-      const tabHome = document.getElementById('tab-home');
-      const tabLookup = document.getElementById('tab-lookup');
-      const tabAdmin = document.getElementById('tab-admin');
-
-      if (tabHome) tabHome.className = viewName === 'home' ? activeBtnClass : inactiveBtnClass;
-      if (tabLookup) tabLookup.className = viewName === 'lookup' ? activeBtnClass : inactiveBtnClass;
-      if (tabAdmin) {
-        tabAdmin.className = viewName === 'admin'
-          ? activeBtnClass
-          : 'px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 border border-azul-900/20 bg-azul-50 text-azul-950 hover:bg-azul-100';
-      }
+      const tabIds = ['home', 'lookup', 'admin'];
+      tabIds.forEach((t) => {
+        const btn = document.getElementById(`tab-${t}`);
+        if (!btn) return;
+        if (t === viewName || (viewName === 'test' && t === 'home')) {
+          btn.className = 'px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-azul-900 text-white shadow-md shadow-azul-900/25';
+        } else {
+          btn.className = 'px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 text-slate-700 hover:bg-azul-50 hover:text-azul-900';
+        }
+      });
 
       if (viewName === 'admin' && isAdminAuthenticated) {
         renderAdminDashboard();
       }
+
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     function renderAreasShowcase() {
       const grid = document.getElementById('areas-showcase-grid');
       if (!grid) return;
+
       grid.innerHTML = AREAS_CONFIG.map((area, idx) => `
-        <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between space-y-4 border border-azul-900/10">
+        <div class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between space-y-4 border border-slate-200/80">
           <div class="space-y-3">
             <div class="flex items-center justify-between">
               <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white text-lg shadow-md" style="background-color: ${area.color};">
                 <i class="fa-solid ${area.icon}"></i>
               </div>
-              <span class="text-xs font-mono font-extrabold text-azul-900/60">ÁREA 0${idx + 1}</span>
+              <span class="text-xs font-mono font-extrabold px-2.5 py-1 rounded-lg bg-azul-50 text-azul-900">
+                ÁREA 0${idx + 1}
+              </span>
             </div>
             <h4 class="text-base font-extrabold text-azul-950 leading-snug">${escapeHTML(area.name)}</h4>
             <p class="text-xs text-slate-600 leading-relaxed">${escapeHTML(area.description)}</p>
           </div>
-          <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-azul-800">
-            <span>Proyección Universitaria</span>
-            <i class="fa-solid fa-arrow-trend-up text-dorado-600"></i>
+          <div class="pt-2 border-t border-slate-100 text-[11px] font-semibold text-azul-800 flex items-center gap-1.5">
+            <i class="fa-solid fa-circle-check text-dorado-600"></i>
+            <span>Evaluada en matriz CHASIDE</span>
           </div>
         </div>
       `).join('');
     }
 
     // ========================================================================
-    // FLUJO DE EVALUACIÓN DEL ALUMNO (PASOS 1, 2, 3 Y 4)
+    // FLUJO DE EVALUACIÓN DEL ALUMNO (PASOS 1 A 4)
     // ========================================================================
     window.startNewEvaluation = function () {
-      draftEvaluation = {
+      activeEvaluation = {
         folio: generateEasyFolio(),
         studentName: '',
         gradeGroup: '',
@@ -2457,83 +2150,86 @@
       goToTestStep(1);
     };
 
-    window.goToTestStep = function (stepNum) {
-      [1, 2, 3, 4].forEach((n) => {
-        const stepEl = document.getElementById(`test-step-${n}`);
-        if (stepEl) stepEl.classList.toggle('hidden', n !== stepNum);
+    window.goToTestStep = function (stepNumber) {
+      const titles = {
+        1: 'Paso 1: Registro de Identificación del Alumno',
+        2: 'Paso 2: Selección Jerárquica de 3 Preferencias',
+        3: 'Paso 3: Cuestionario Psicométrico CHASIDE (98 Ítems)',
+        4: 'Paso 4: Resultados Vocacionales y Descarga Oficial'
+      };
 
-        const pill = document.getElementById(`step-pill-${n}`);
+      const titleEl = document.getElementById('test-step-title');
+      if (titleEl) titleEl.textContent = titles[stepNumber] || '';
+
+      for (let i = 1; i <= 4; i++) {
+        const stepEl = document.getElementById(`test-step-${i}`);
+        if (stepEl) stepEl.classList.toggle('hidden', i !== stepNumber);
+
+        const pill = document.getElementById(`step-pill-${i}`);
         if (pill) {
-          if (n === stepNum) {
+          if (i === stepNumber) {
             pill.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-azul-900 text-white flex items-center gap-1.5 shadow-sm';
-          } else if (n < stepNum) {
+          } else if (i < stepNumber) {
             pill.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-900 flex items-center gap-1.5';
           } else {
             pill.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 text-slate-600 flex items-center gap-1.5';
           }
         }
-      });
+      }
 
-      const titles = {
-        1: 'Paso 1: Registro de Identificación del Alumno',
-        2: 'Paso 2: Selección Jerárquica de Intereses (Top 3)',
-        3: 'Paso 3: Cuestionario Psicométrico CHASIDE (98 Reactivos)',
-        4: 'Paso 4: Resultados Oficiales y Descarga Membretada'
-      };
-      const titleEl = document.getElementById('test-step-title');
-      if (titleEl) titleEl.textContent = titles[stepNum] || '';
+      if (stepNumber === 2) {
+        const folioBadge = document.getElementById('badge-step2-folio');
+        if (folioBadge) folioBadge.textContent = activeEvaluation.folio;
+        renderHierarchicalSelector();
+      } else if (stepNumber === 3) {
+        renderQuestionBlock();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     window.handleStep1Submit = function (event) {
       event.preventDefault();
-      const nameInput = document.getElementById('input-student-name');
-      const gradeInput = document.getElementById('input-student-grade');
-      const emailInput = document.getElementById('input-student-email');
+      const nameVal = (document.getElementById('input-student-name')?.value || '').trim().toUpperCase();
+      const gradeVal = (document.getElementById('input-student-grade')?.value || '').trim().toUpperCase();
+      const emailVal = (document.getElementById('input-student-email')?.value || '').trim().toLowerCase();
 
-      const cleanName = (nameInput.value || '').trim().toUpperCase();
-      const cleanGrade = (gradeInput.value || '').trim().toUpperCase();
-      const cleanEmail = (emailInput.value || '').trim().toLowerCase();
-
-      if (!cleanName || !cleanGrade || !cleanEmail) {
-        showToast('Completa todos los campos obligatorios antes de continuar.', 'warning');
+      if (!nameVal || !gradeVal || !emailVal) {
+        showToast('Por favor completa todos los campos obligatorios.', 'warning');
         return;
       }
 
-      draftEvaluation.studentName = cleanName;
-      draftEvaluation.gradeGroup = cleanGrade;
-      draftEvaluation.email = cleanEmail;
-      if (!draftEvaluation.folio) {
-        draftEvaluation.folio = generateEasyFolio();
-      }
+      activeEvaluation.studentName = nameVal;
+      activeEvaluation.gradeGroup = gradeVal;
+      activeEvaluation.email = emailVal;
 
-      const folioBadge = document.getElementById('badge-step2-folio');
-      if (folioBadge) folioBadge.textContent = draftEvaluation.folio;
-
-      renderHierarchicalSelector();
       goToTestStep(2);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     function renderHierarchicalSelector() {
+      for (let i = 0; i < 3; i++) {
+        const label = document.getElementById(`rank-label-${i}`);
+        const selectedArea = activeEvaluation.hierarchicalPreferences[i];
+        if (label) {
+          if (selectedArea) {
+            label.textContent = selectedArea.toUpperCase();
+            label.className = 'text-sm font-extrabold text-white mt-0.5 uppercase';
+          } else {
+            label.textContent = 'Selecciona de la lista...';
+            label.className = 'text-sm font-bold text-white/60 mt-0.5';
+          }
+        }
+      }
+
       const container = document.getElementById('hierarchical-areas-list');
       if (!container) return;
 
-      [0, 1, 2].forEach((slotIdx) => {
-        const labelEl = document.getElementById(`rank-label-${slotIdx}`);
-        if (labelEl) {
-          const chosen = draftEvaluation.hierarchicalPreferences[slotIdx];
-          labelEl.textContent = chosen ? chosen.toUpperCase() : 'Selecciona de la lista...';
-          labelEl.className = chosen ? 'text-sm font-extrabold text-white mt-0.5' : 'text-sm font-bold text-white/65 mt-0.5';
-        }
-      });
-
       container.innerHTML = AREAS_CONFIG.map((area) => {
-        const rankIdx = draftEvaluation.hierarchicalPreferences.indexOf(area.name);
+        const rankIdx = activeEvaluation.hierarchicalPreferences.indexOf(area.name);
         const isSelected = rankIdx !== -1;
-        const badgeText = isSelected ? `${rankIdx + 1}° LUGAR` : 'Seleccionar';
 
         return `
-          <button type="button" onclick="toggleHierarchyArea('${escapeHTML(area.name)}')"
+          <button type="button" onclick="toggleHierarchicalArea('${escapeHTML(area.name)}')"
                   class="p-4 rounded-2xl border-2 text-left transition-all flex items-center justify-between gap-3 ${
                     isSelected
                       ? 'border-azul-900 bg-azul-50 shadow-md'
@@ -2544,97 +2240,107 @@
                 <i class="fa-solid ${area.icon}"></i>
               </div>
               <div>
-                <h4 class="text-sm font-extrabold text-azul-950 uppercase">${escapeHTML(area.name)}</h4>
+                <h4 class="font-extrabold text-sm text-azul-950 uppercase">${escapeHTML(area.name)}</h4>
                 <p class="text-[11px] text-slate-500 line-clamp-1">${escapeHTML(area.description)}</p>
               </div>
             </div>
-            <span class="px-3 py-1 rounded-xl text-xs font-extrabold shrink-0 ${
-              isSelected ? 'bg-azul-900 text-dorado-300' : 'bg-slate-100 text-slate-600'
-            }">
-              ${badgeText}
-            </span>
+            <div class="shrink-0">
+              ${
+                isSelected
+                  ? `<span class="w-8 h-8 rounded-xl bg-azul-900 text-dorado-300 font-extrabold text-sm flex items-center justify-center shadow">${rankIdx + 1}°</span>`
+                  : `<span class="w-8 h-8 rounded-xl border border-slate-300 text-slate-400 text-xs flex items-center justify-center"><i class="fa-solid fa-plus"></i></span>`
+              }
+            </div>
           </button>
         `;
       }).join('');
     }
 
-    window.toggleHierarchyArea = function (areaName) {
-      const idx = draftEvaluation.hierarchicalPreferences.indexOf(areaName);
+    window.toggleHierarchicalArea = function (areaName) {
+      const idx = activeEvaluation.hierarchicalPreferences.indexOf(areaName);
       if (idx !== -1) {
-        draftEvaluation.hierarchicalPreferences.splice(idx, 1);
+        activeEvaluation.hierarchicalPreferences.splice(idx, 1);
       } else {
-        if (draftEvaluation.hierarchicalPreferences.length >= 3) {
-          showToast('Ya elegiste tus 3 opciones jerárquicas. Quita una si deseas cambiar el orden.', 'warning');
+        if (activeEvaluation.hierarchicalPreferences.length >= 3) {
+          showToast('Ya seleccionaste tus 3 opciones jerárquicas. Quita una si deseas cambiarla.', 'warning');
           return;
         }
-        draftEvaluation.hierarchicalPreferences.push(areaName);
+        activeEvaluation.hierarchicalPreferences.push(areaName);
       }
       renderHierarchicalSelector();
     };
 
     window.clearHierarchySelection = function () {
-      draftEvaluation.hierarchicalPreferences = [];
+      activeEvaluation.hierarchicalPreferences = [];
       renderHierarchicalSelector();
     };
 
     window.handleStep2Submit = function () {
-      if (draftEvaluation.hierarchicalPreferences.length !== 3) {
-        showToast('Debes seleccionar exactamente 3 áreas en orden jerárquico (1°, 2° y 3°).', 'warning');
+      if (activeEvaluation.hierarchicalPreferences.length !== 3) {
+        showToast('Debes seleccionar exactamente 3 áreas en orden jerárquico (1°, 2° y 3°) antes de continuar.', 'warning');
         return;
       }
-      draftEvaluation.currentBlock = 0;
-      renderQuestionBlock();
+      activeEvaluation.currentBlock = 0;
       goToTestStep(3);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     function renderQuestionBlock() {
-      const blockIdx = draftEvaluation.currentBlock;
-      const startIdx = blockIdx * 14;
-      const endIdx = Math.min(startIdx + 14, CHASIDE_QUESTIONS.length);
+      const BLOCK_SIZE = 14;
+      const totalBlocks = 7;
+      const startIdx = activeEvaluation.currentBlock * BLOCK_SIZE;
+      const endIdx = Math.min(startIdx + BLOCK_SIZE, CHASIDE_QUESTIONS.length);
+
+      const answeredTotal = Object.keys(activeEvaluation.answers).length;
+      const pct = Math.round((answeredTotal / 98) * 100);
 
       const blockNumEl = document.getElementById('current-block-num');
-      if (blockNumEl) blockNumEl.textContent = String(blockIdx + 1);
+      const answeredEl = document.getElementById('answered-count');
+      const pctEl = document.getElementById('progress-percentage');
+      const barEl = document.getElementById('test-progress-bar');
+
+      if (blockNumEl) blockNumEl.textContent = String(activeEvaluation.currentBlock + 1);
+      if (answeredEl) answeredEl.textContent = String(answeredTotal);
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (barEl) barEl.style.width = `${pct}%`;
 
       const container = document.getElementById('questions-container');
       if (container) {
         let html = '';
         for (let i = startIdx; i < endIdx; i++) {
           const qNum = i + 1;
-          const ans = draftEvaluation.answers[qNum];
-          const isYes = ans === true;
-          const isNo = ans === false;
+          const qText = CHASIDE_QUESTIONS[i];
+          const currentAns = activeEvaluation.answers[qNum];
 
           html += `
-            <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border ${
-              ans !== undefined ? 'border-azul-900/25 bg-white' : 'border-slate-200/80'
+            <div id="question-card-${qNum}" class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border ${
+              currentAns !== undefined ? 'border-azul-900/25 bg-white' : 'border-slate-200/90'
             }">
               <div class="flex items-start gap-3.5">
-                <span class="w-8 h-8 rounded-xl bg-azul-900 text-dorado-300 font-mono text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                <span class="w-8 h-8 rounded-xl bg-azul-900 text-white font-mono text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
                   ${qNum}
                 </span>
-                <p class="text-sm sm:text-base font-semibold text-slate-800 leading-snug">
-                  ${escapeHTML(CHASIDE_QUESTIONS[i])}
-                </p>
+                <p class="text-sm sm:text-base font-semibold text-slate-800 leading-snug">${escapeHTML(qText)}</p>
               </div>
 
               <div class="flex items-center gap-2.5 shrink-0 self-end sm:self-center">
-                <button type="button" onclick="setQuestionAnswer(${qNum}, true)"
-                        class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition-all ${
-                          isYes
+                <button type="button" onclick="selectQuestionAnswer(${qNum}, true)"
+                        class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition-all flex items-center gap-1.5 ${
+                          currentAns === true
                             ? 'bg-azul-900 border-azul-900 text-white shadow-md'
                             : 'bg-white border-slate-300 text-slate-700 hover:border-azul-700'
                         }">
-                  <i class="fa-solid fa-check mr-1"></i> SÍ
+                  <i class="fa-solid fa-check"></i>
+                  <span>SÍ</span>
                 </button>
 
-                <button type="button" onclick="setQuestionAnswer(${qNum}, false)"
-                        class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition-all ${
-                          isNo
+                <button type="button" onclick="selectQuestionAnswer(${qNum}, false)"
+                        class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition-all flex items-center gap-1.5 ${
+                          currentAns === false
                             ? 'bg-slate-800 border-slate-800 text-white shadow-md'
                             : 'bg-white border-slate-300 text-slate-700 hover:border-slate-600'
                         }">
-                  <i class="fa-solid fa-xmark mr-1"></i> NO
+                  <i class="fa-solid fa-xmark"></i>
+                  <span>NO</span>
                 </button>
               </div>
             </div>
@@ -2643,106 +2349,193 @@
         container.innerHTML = html;
       }
 
-      updateProgressUI();
-    }
-
-    window.setQuestionAnswer = function (qNum, value) {
-      draftEvaluation.answers[qNum] = value;
-      renderQuestionBlock();
-    };
-
-    function updateProgressUI() {
-      const answeredCount = Object.keys(draftEvaluation.answers).length;
-      const pct = Math.round((answeredCount / 98) * 100);
-
-      const countEl = document.getElementById('answered-count');
-      const pctEl = document.getElementById('progress-percentage');
-      const barEl = document.getElementById('test-progress-bar');
-
-      if (countEl) countEl.textContent = String(answeredCount);
-      if (pctEl) pctEl.textContent = `${pct}%`;
-      if (barEl) barEl.style.width = `${pct}%`;
-
       const prevBtn = document.getElementById('btn-prev-block');
       const nextBtnText = document.getElementById('btn-next-block-text');
-      if (prevBtn) prevBtn.disabled = draftEvaluation.currentBlock === 0;
+      if (prevBtn) prevBtn.disabled = activeEvaluation.currentBlock === 0;
       if (nextBtnText) {
-        nextBtnText.textContent = draftEvaluation.currentBlock === 6 ? 'Finalizar y Enviar Resultados' : 'Siguiente Bloque';
+        nextBtnText.textContent = activeEvaluation.currentBlock === totalBlocks - 1
+          ? 'Finalizar y Enviar Resultados'
+          : 'Siguiente Bloque';
       }
 
       const dotsContainer = document.getElementById('block-dots-container');
       if (dotsContainer) {
         let dotsHtml = '';
-        for (let b = 0; b < 7; b++) {
-          const isCurrent = b === draftEvaluation.currentBlock;
-          dotsHtml += `<span class="h-2.5 rounded-full transition-all ${isCurrent ? 'w-7 bg-azul-900' : 'w-2.5 bg-slate-300'}"></span>`;
+        for (let b = 0; b < totalBlocks; b++) {
+          dotsHtml += `<span class="h-2.5 rounded-full transition-all ${
+            b === activeEvaluation.currentBlock ? 'w-7 bg-azul-900' : 'w-2.5 bg-slate-300'
+          }"></span>`;
         }
         dotsContainer.innerHTML = dotsHtml;
       }
     }
 
-    window.changeQuestionBlock = async function (delta) {
-      const currentBlock = draftEvaluation.currentBlock;
-      if (delta > 0) {
-        const startIdx = currentBlock * 14;
-        const endIdx = Math.min(startIdx + 14, 98);
-        const missing = [];
-        for (let i = startIdx; i < endIdx; i++) {
-          if (draftEvaluation.answers[i + 1] === undefined) {
-            missing.push(i + 1);
-          }
-        }
-        if (missing.length > 0) {
-          showToast(`Responde todas las preguntas de este bloque (faltan ${missing.length}).`, 'warning');
-          return;
-        }
-
-        if (currentBlock === 6) {
-          await finalizeAndSaveEvaluation();
-          return;
-        }
-      }
-
-      const nextBlock = Math.max(0, Math.min(6, currentBlock + delta));
-      draftEvaluation.currentBlock = nextBlock;
+    window.selectQuestionAnswer = function (qNum, value) {
+      activeEvaluation.answers[qNum] = value;
       renderQuestionBlock();
-      window.scrollTo({ top: 140, behavior: 'smooth' });
     };
 
     window.autoFillDemoAnswers = function () {
-      for (let q = 1; q <= 98; q++) {
-        if (draftEvaluation.answers[q] === undefined) {
-          draftEvaluation.answers[q] = Math.random() > 0.45;
+      for (let i = 1; i <= 98; i++) {
+        if (activeEvaluation.answers[i] === undefined) {
+          activeEvaluation.answers[i] = Math.random() > 0.42;
         }
       }
       renderQuestionBlock();
-      showToast('Reactivos completados para demostración. Ya puedes finalizar la prueba.', 'info');
+      showToast('Se han completado los 98 reactivos con respuestas de demostración.', 'info');
     };
 
-    async function finalizeAndSaveEvaluation() {
-      const profile = computeChasideProfile(draftEvaluation.answers, draftEvaluation.hierarchicalPreferences);
+    window.changeQuestionBlock = async function (delta) {
+      const BLOCK_SIZE = 14;
+      const startIdx = activeEvaluation.currentBlock * BLOCK_SIZE;
+      const endIdx = Math.min(startIdx + BLOCK_SIZE, 98);
+
+      if (delta > 0) {
+        for (let i = startIdx; i < endIdx; i++) {
+          const qNum = i + 1;
+          if (activeEvaluation.answers[qNum] === undefined) {
+            showToast(`Por favor responde la pregunta #${qNum} antes de avanzar.`, 'warning');
+            const card = document.getElementById(`question-card-${qNum}`);
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+        }
+      }
+
+      const targetBlock = activeEvaluation.currentBlock + delta;
+      if (targetBlock >= 0 && targetBlock < 7) {
+        activeEvaluation.currentBlock = targetBlock;
+        renderQuestionBlock();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (targetBlock >= 7) {
+        await finalizeAndSubmitEvaluation();
+      }
+    };
+
+    // ========================================================================
+    // MOTOR PSICOMÉTRICO CHASIDE Y CLASIFICACIÓN EN GRUPOS DE 30 ALUMNOS
+    // ========================================================================
+    function computeChasideProfile(answers, hierarchicalPreferences) {
+      const chasideScores = {};
+
+      Object.keys(CHASIDE_DIMENSIONS).forEach((key) => {
+        const dim = CHASIDE_DIMENSIONS[key];
+        let interestHits = 0;
+        dim.interestItems.forEach((qNum) => {
+          if (answers[qNum] === true) interestHits++;
+        });
+
+        let aptitudeHits = 0;
+        dim.aptitudeItems.forEach((qNum) => {
+          if (answers[qNum] === true) aptitudeHits++;
+        });
+
+        const interestPct = (interestHits / 10) * 100;
+        const aptitudePct = (aptitudeHits / 4) * 100;
+        const combinedPct = Math.round(interestPct * 0.60 + aptitudePct * 0.40);
+
+        chasideScores[key] = {
+          letter: dim.letter,
+          name: dim.name,
+          interests: interestHits,
+          aptitudes: aptitudeHits,
+          total: interestHits + aptitudeHits,
+          percentage: combinedPct
+        };
+      });
+
+      const hierarchyBonusMap = {};
+      if (hierarchicalPreferences[0]) hierarchyBonusMap[hierarchicalPreferences[0]] = 12;
+      if (hierarchicalPreferences[1]) hierarchyBonusMap[hierarchicalPreferences[1]] = 7;
+      if (hierarchicalPreferences[2]) hierarchyBonusMap[hierarchicalPreferences[2]] = 3;
+
+      const areaRankings = AREAS_CONFIG.map((area) => {
+        let weightedBase = 0;
+        Object.keys(area.weights).forEach((dimKey) => {
+          const weight = area.weights[dimKey];
+          const dimScore = chasideScores[dimKey]?.percentage || 0;
+          weightedBase += dimScore * weight;
+        });
+
+        const bonus = hierarchyBonusMap[area.name] || 0;
+        const finalScore = Math.min(99, Math.max(25, Math.round(weightedBase + bonus)));
+
+        return {
+          areaId: area.id,
+          areaName: area.name,
+          score: finalScore,
+          baseScore: Math.round(weightedBase),
+          hierarchyBonus: bonus
+        };
+      }).sort((a, b) => b.score - a.score);
+
+      const topArea = areaRankings[0];
+
+      return {
+        chasideScores,
+        areaRankings,
+        assignedArea: topArea.areaName,
+        successRate: topArea.score
+      };
+    }
+
+    function autoAssignGroupForArea(areaName) {
+      const studentsInArea = allStudents.filter(s => s.assignedArea === areaName);
+      let groupIndex = 1;
+      while (true) {
+        const groupLabel = `GRUPO ${groupIndex}`;
+        const countInGroup = studentsInArea.filter(
+          s => (s.assignedGroup || 'GRUPO 1').toUpperCase() === groupLabel
+        ).length;
+        if (countInGroup < GROUP_CAPACITY) {
+          return groupLabel;
+        }
+        groupIndex++;
+      }
+    }
+
+    function buildPsychopedagogicalExplanation(record) {
+      const areaCfg = AREAS_CONFIG.find(a => a.name === record.assignedArea) || AREAS_CONFIG[0];
+      const topDims = Object.values(record.chasideScores || {})
+        .sort((a, b) => b.percentage - a.percentage)
+        .slice(0, 2);
+
+      const dim1 = topDims[0] ? `${topDims[0].name} (${topDims[0].percentage}%)` : 'Intereses Vocacionales';
+      const dim2 = topDims[1] ? `${topDims[1].name} (${topDims[1].percentage}%)` : 'Aptitudes Generales';
+
+      const prefPosition = (record.hierarchicalPreferences || []).indexOf(record.assignedArea);
+      const prefNote = prefPosition !== -1
+        ? `Además, coincide directamente con tu ${prefPosition + 1}° opción elegida en la priorización jerárquica.`
+        : `Aunque elegiste otras alternativas en tu lista inicial, tus aptitudes naturales proyectan un desempeño sobresaliente en esta área.`;
+
+      return {
+        summary: `De acuerdo con el análisis integral de tus 98 reactivos CHASIDE, obtuviste tus indicadores más altos en las dimensiones de ${dim1} y ${dim2}. Esta combinación de intereses genuinos y habilidades ejecutivas te posiciona con una tasa proyectada de éxito del ${record.successRate}% en ${record.assignedArea}. ${prefNote}`,
+        competencies: areaCfg.competencies
+      };
+    }
+
+    async function finalizeAndSubmitEvaluation() {
+      const profile = computeChasideProfile(activeEvaluation.answers, activeEvaluation.hierarchicalPreferences);
       const assignedGroup = autoAssignGroupForArea(profile.assignedArea);
-      const now = Date.now();
-      const dateFormatted = new Date(now).toLocaleDateString('es-MX', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      }).toUpperCase();
 
       const record = {
-        id: draftEvaluation.folio,
-        folio: draftEvaluation.folio.toUpperCase(),
-        studentName: draftEvaluation.studentName.toUpperCase(),
-        gradeGroup: draftEvaluation.gradeGroup.toUpperCase(),
-        email: draftEvaluation.email.toLowerCase(),
-        hierarchicalPreferences: draftEvaluation.hierarchicalPreferences.map(p => p.toUpperCase()),
+        id: activeEvaluation.folio,
+        folio: activeEvaluation.folio,
+        studentName: activeEvaluation.studentName.toUpperCase(),
+        gradeGroup: activeEvaluation.gradeGroup.toUpperCase(),
+        email: activeEvaluation.email.toLowerCase(),
+        hierarchicalPreferences: activeEvaluation.hierarchicalPreferences.map(p => p.toUpperCase()),
         chasideScores: profile.chasideScores,
         areaRankings: profile.areaRankings,
         assignedArea: profile.assignedArea,
-        assignedGroup: assignedGroup.toUpperCase(),
+        assignedGroup,
         successRate: profile.successRate,
-        createdAt: now,
-        dateFormatted
+        createdAt: Date.now(),
+        dateFormatted: new Date().toLocaleDateString('es-MX', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        }).toUpperCase()
       };
 
       try {
@@ -2752,19 +2545,15 @@
         const folioDisplay = document.getElementById('result-folio-display');
         if (folioDisplay) folioDisplay.textContent = record.folio;
 
-        renderStudentSummaryCard(record, 'student-result-summary-card');
+        renderStudentResultSummary(record, 'student-result-summary-card');
         goToTestStep(4);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        showToast('¡Resultados enviados y guardados en la nube correctamente!', 'success');
+        showToast('Evaluación enviada y guardada en la nube correctamente.', 'success');
       } catch (err) {
         showToast(`Error al guardar en la nube: ${err.message}`, 'error');
       }
     }
 
-    // ========================================================================
-    // RENDERIZADO DE RESULTADOS VOCACIONALES DEL ALUMNO (SIN SALÓN ASIGNADO)
-    // ========================================================================
-    function renderStudentSummaryCard(record, containerId) {
+    function renderStudentResultSummary(record, containerId) {
       const container = document.getElementById(containerId);
       if (!container || !record) return;
 
@@ -2776,57 +2565,48 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-5">
           <div>
             <span class="text-xs font-extrabold uppercase tracking-widest text-azul-700">Dictamen Vocacional del Estudiante</span>
-            <h4 class="text-xl sm:text-2xl font-extrabold text-azul-950 uppercase mt-0.5">${escapeHTML(record.studentName)}</h4>
-            <p class="text-xs text-slate-500 mt-0.5">
-              Procedencia: <strong>${escapeHTML(record.gradeGroup)}</strong> • Correo: <span class="lowercase">${escapeHTML(record.email)}</span>
-            </p>
+            <h4 class="text-xl sm:text-2xl font-extrabold text-azul-950 mt-0.5">${escapeHTML(record.studentName)}</h4>
+            <p class="text-xs text-slate-500 font-semibold">${escapeHTML(record.gradeGroup)} • ${escapeHTML(record.email)}</p>
           </div>
-          <div class="px-4 py-3 rounded-2xl bg-azul-950 text-white text-right">
-            <span class="text-[10px] uppercase tracking-widest text-dorado-300 font-bold block">Área de Mayor Tasa de Éxito</span>
-            <span class="text-base sm:text-lg font-extrabold text-white uppercase">${escapeHTML(record.assignedArea)}</span>
-            <span class="block text-xs font-mono font-bold text-dorado-300 mt-0.5">Compatibilidad: ${record.successRate}%</span>
+          <div class="px-5 py-3 rounded-2xl bg-azul-950 text-white border border-dorado-400/50 text-right">
+            <span class="text-[10px] uppercase tracking-widest text-dorado-300 font-bold block">Área con Mayor Tasa de Éxito</span>
+            <span class="text-base sm:text-lg font-extrabold">${escapeHTML(record.assignedArea)}</span>
+            <span class="block text-xs text-emerald-300 font-mono font-bold">Compatibilidad: ${record.successRate}%</span>
           </div>
         </div>
 
-        <!-- Explicación del porqué de sus resultados -->
-        <div class="p-5 rounded-2xl bg-azul-50/90 border border-azul-900/15 space-y-3">
-          <div class="flex items-center gap-2.5 text-azul-950 font-extrabold text-sm">
-            <i class="fa-solid fa-brain text-azul-800 text-lg"></i>
-            <span>¿Por qué obtuviste estos resultados? — Análisis Psicopedagógico</span>
+        <!-- Explicación Psicopedagógica Detallada -->
+        <div class="p-5 rounded-2xl bg-azul-50/90 border border-azul-900/15 space-y-2.5">
+          <div class="flex items-center gap-2 text-azul-950 font-extrabold text-sm">
+            <i class="fa-solid fa-brain text-azul-800"></i>
+            <span>¿Por qué obtuviste estos resultados?</span>
           </div>
-          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
-            ${escapeHTML(explanation.summary)}
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHTML(explanation.summary)}</p>
+          <p class="text-xs text-azul-900 font-semibold pt-1">
+            <strong>Competencias clave detectadas:</strong> ${escapeHTML(explanation.competencies)}
           </p>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
-            <div class="p-3.5 rounded-xl bg-white border border-slate-200 text-xs">
-              <strong class="text-azul-900 block mb-1">Competencias Destacadas:</strong>
-              <span class="text-slate-600">${escapeHTML(explanation.competencies)}</span>
-            </div>
-            <div class="p-3.5 rounded-xl bg-white border border-slate-200 text-xs">
-              <strong class="text-azul-900 block mb-1">Proyección Profesional Sugerida:</strong>
-              <span class="text-slate-600">${escapeHTML(explanation.careerOutlook)}</span>
-            </div>
-          </div>
         </div>
 
         <!-- Gráficas de Resultados -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="p-5 rounded-2xl bg-white border border-slate-200 space-y-3.5">
             <h5 class="text-sm font-extrabold text-azul-950 flex items-center gap-2">
-              <i class="fa-solid fa-chart-bar text-azul-800"></i>
-              <span>Tasa de Éxito en las 7 Áreas Evaluadas</span>
+              <i class="fa-solid fa-chart-bar text-azul-700"></i>
+              <span>Proyección de Éxito en las 7 Áreas</span>
             </h5>
-            <div class="space-y-2.5">
+            <div class="space-y-3">
               ${areaRankings.map((item, idx) => `
                 <div class="space-y-1">
                   <div class="flex items-center justify-between text-xs font-bold">
-                    <span class="${idx === 0 ? 'text-azul-950 font-extrabold' : 'text-slate-700'} uppercase">
+                    <span class="${idx === 0 ? 'text-azul-950' : 'text-slate-700'} uppercase">
                       ${idx + 1}. ${escapeHTML(item.areaName)}
                     </span>
-                    <span class="font-mono text-azul-900">${item.score}%</span>
+                    <span class="font-mono font-extrabold text-azul-900">${item.score}%</span>
                   </div>
                   <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
-                    <div class="h-full rounded-full transition-all duration-700" style="width: ${item.score}%; background-color: ${idx === 0 ? '#0B1E3B' : item.color};"></div>
+                    <div class="h-full rounded-full transition-all duration-700 ${
+                      idx === 0 ? 'bg-gradient-to-r from-azul-950 to-dorado-500' : 'bg-azul-600/75'
+                    }" style="width: ${item.score}%;"></div>
                   </div>
                 </div>
               `).join('')}
@@ -2835,20 +2615,20 @@
 
           <div class="p-5 rounded-2xl bg-white border border-slate-200 space-y-3.5">
             <h5 class="text-sm font-extrabold text-azul-950 flex items-center gap-2">
-              <i class="fa-solid fa-compass-drafting text-dorado-600"></i>
-              <span>Perfil de Dimensiones CHASIDE</span>
+              <i class="fa-solid fa-chart-pie text-dorado-600"></i>
+              <span>Perfil Psicométrico CHASIDE (7 Dimensiones)</span>
             </h5>
-            <div class="space-y-2.5">
+            <div class="space-y-3">
               ${chasideList.map((dim) => `
                 <div class="space-y-1">
                   <div class="flex items-center justify-between text-xs font-bold">
                     <span class="text-slate-700">
-                      <strong class="text-azul-950">[${escapeHTML(dim.letter)}]</strong> ${escapeHTML(dim.name)}
+                      <strong class="text-azul-900">[${escapeHTML(dim.letter)}]</strong> ${escapeHTML(dim.name)}
                     </span>
-                    <span class="font-mono text-slate-600">${dim.percentage}% (${dim.total}/14)</span>
+                    <span class="font-mono text-slate-800">${dim.percentage}%</span>
                   </div>
                   <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
-                    <div class="h-full rounded-full bg-gradient-to-r from-azul-900 to-dorado-500" style="width: ${dim.percentage}%;"></div>
+                    <div class="h-full rounded-full bg-gradient-to-r from-azul-800 to-azul-500" style="width: ${dim.percentage}%;"></div>
                   </div>
                 </div>
               `).join('')}
@@ -2856,62 +2636,53 @@
           </div>
         </div>
 
-        <div class="p-4 rounded-2xl bg-slate-100 border border-slate-200 text-xs text-slate-600 flex items-center gap-3">
-          <i class="fa-solid fa-circle-info text-azul-800 text-base"></i>
-          <span>La asignación oficial de grupo o salón será publicada posteriormente por la administración académica de la institución.</span>
+        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-3">
+          <i class="fa-solid fa-clock text-amber-600 text-base"></i>
+          <span>
+            <strong>Aviso Institucional:</strong> La asignación oficial de grupo y salón será publicada posteriormente por la coordinación académica de tu plantel.
+          </span>
         </div>
       `;
     }
 
     // ========================================================================
-    // RECUPERACIÓN POR FOLIO (ALUMNO)
+    // CONSULTA DE RESULTADOS POR FOLIO (ALUMNO)
     // ========================================================================
-    function findStudentByFolioNormalized(rawFolio) {
-      const normalized = rawFolio.toUpperCase().replace(/[^A-Z0-9]/g, '');
-      return allStudents.find((s) => {
-        const f = (s.folio || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-        return f === normalized;
-      });
-    }
-
     window.handleFolioLookup = async function (event) {
       event.preventDefault();
-      const input = document.getElementById('lookup-folio-input');
-      const query = (input.value || '').trim();
-      if (!query) return;
+      const inputEl = document.getElementById('lookup-folio-input');
+      const normalizedFolio = normalizeFolioInput(inputEl?.value || '');
+      if (!normalizedFolio) return;
 
-      let found = findStudentByFolioNormalized(query);
-      if (!found && navigator.onLine) {
+      if (allStudents.length === 0 && navigator.onLine) {
         await verifyServerRoundtrip();
-        found = findStudentByFolioNormalized(query);
       }
 
+      const found = allStudents.find(
+        s => normalizeFolioInput(s.folio) === normalizedFolio
+      );
+
+      const container = document.getElementById('lookup-result-container');
+      if (!container) return;
+
       if (!found) {
-        showToast('No se encontró ningún expediente con ese folio. Verifica los dígitos.', 'error');
-        const resContainer = document.getElementById('lookup-result-container');
-        if (resContainer) resContainer.classList.add('hidden');
+        container.classList.add('hidden');
+        showToast(`No se encontró ninguna evaluación con el folio "${normalizedFolio}".`, 'error');
         return;
       }
 
       window.currentStudentRecord = found;
-      renderLookupResult(found);
-    };
-
-    function renderLookupResult(record) {
-      const container = document.getElementById('lookup-result-container');
-      if (!container) return;
-
       container.classList.remove('hidden');
       container.innerHTML = `
         <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-azul-950 text-white p-5 rounded-2xl">
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-azul-950 text-white p-5 rounded-2xl">
             <div>
-              <span class="text-[11px] font-bold uppercase tracking-widest text-dorado-300">Folio Localizado</span>
-              <h3 class="text-xl font-mono font-extrabold">${escapeHTML(record.folio)}</h3>
+              <span class="text-[11px] uppercase tracking-widest text-dorado-300 font-bold">Expediente Encontrado</span>
+              <h3 class="text-xl font-mono font-extrabold">${escapeHTML(found.folio)}</h3>
             </div>
-            <div class="flex flex-wrap gap-3">
+            <div class="flex flex-wrap items-center gap-3">
               <button onclick="downloadStudentCertificatePDF(window.currentStudentRecord)"
-                      class="px-5 py-3 rounded-xl bg-dorado-500 hover:bg-dorado-400 text-azul-950 text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow-md">
+                      class="px-5 py-3 rounded-xl bg-dorado-500 hover:bg-dorado-400 text-azul-950 text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow-lg">
                 <i class="fa-solid fa-file-pdf"></i>
                 <span>Descargar Hoja Membretada</span>
               </button>
@@ -2922,27 +2693,120 @@
               </button>
             </div>
           </div>
-          <div id="lookup-summary-inner"></div>
+          <div id="lookup-summary-inner" class="space-y-6"></div>
         </div>
       `;
-      renderStudentSummaryCard(record, 'lookup-summary-inner');
-    }
+
+      renderStudentResultSummary(found, 'lookup-summary-inner');
+      showToast('Expediente recuperado exitosamente.', 'success');
+    };
 
     // ========================================================================
-    // PANEL DE CONTROL TOTAL DEL ADMINISTRADOR
+    // PANEL DE CONTROL TOTAL DEL ADMINISTRADOR Y GESTIÓN DE CONTRASEÑA
     // ========================================================================
-    window.handleAdminLogin = function (event) {
+    function getAdminSecurityRestUrl() {
+      return `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/artifacts/${appId}/public/data/chaside_config/admin_security?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
+    }
+
+    async function loadAdminPinFromCloud() {
+      try {
+        const res = await fetch(getAdminSecurityRestUrl(), { method: 'GET' });
+        if (res.ok) {
+          const docData = await res.json();
+          const cloudPin = docData?.fields?.pin?.stringValue;
+          if (cloudPin && typeof cloudPin === 'string') {
+            adminCurrentPin = cloudPin;
+            localStorage.setItem('chaside_admin_pin', cloudPin);
+          }
+        }
+      } catch (_) {}
+    }
+
+    async function saveAdminPinToCloud(newPin) {
+      const payload = {
+        fields: {
+          pin: { stringValue: newPin },
+          updatedAt: { integerValue: String(Date.now()) }
+        }
+      };
+      const res = await fetch(getAdminSecurityRestUrl(), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const errPayload = await res.json().catch(() => ({}));
+        throw new Error(errPayload?.error?.message || `Error al guardar contraseña en la nube (${res.status})`);
+      }
+      adminCurrentPin = newPin;
+      localStorage.setItem('chaside_admin_pin', newPin);
+    }
+
+    window.handleAdminLogin = async function (event) {
       event.preventDefault();
       const pinInput = document.getElementById('admin-pin-input');
       const val = (pinInput.value || '').trim();
-      if (val === ADMIN_SECRET_PIN) {
+
+      if (navigator.onLine) {
+        await loadAdminPinFromCloud();
+      }
+
+      if (val === adminCurrentPin) {
         isAdminAuthenticated = true;
         document.getElementById('admin-login-gate').classList.add('hidden');
         document.getElementById('admin-dashboard-content').classList.remove('hidden');
         renderAdminDashboard();
         showToast('Acceso concedido al Panel Administrativo.', 'success');
       } else {
-        showToast('Clave institucional incorrecta.', 'error');
+        showToast('Contraseña de administrador incorrecta.', 'error');
+      }
+    };
+
+    window.openChangeAdminPinModal = function () {
+      const form = document.getElementById('change-admin-pin-form');
+      if (form) form.reset();
+      const modal = document.getElementById('change-admin-pin-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    };
+
+    window.closeChangeAdminPinModal = function () {
+      const modal = document.getElementById('change-admin-pin-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    };
+
+    window.handleChangeAdminPin = async function (event) {
+      event.preventDefault();
+      const currentVal = (document.getElementById('current-admin-pin-input')?.value || '').trim();
+      const newVal = (document.getElementById('new-admin-pin-input')?.value || '').trim();
+      const confirmVal = (document.getElementById('confirm-admin-pin-input')?.value || '').trim();
+
+      if (currentVal !== adminCurrentPin) {
+        showToast('La contraseña actual es incorrecta.', 'error');
+        return;
+      }
+
+      if (newVal.length < 4) {
+        showToast('La nueva contraseña debe tener al menos 4 caracteres.', 'warning');
+        return;
+      }
+
+      if (newVal !== confirmVal) {
+        showToast('La confirmación no coincide con la nueva contraseña.', 'warning');
+        return;
+      }
+
+      try {
+        await saveAdminPinToCloud(newVal);
+        closeChangeAdminPinModal();
+        showToast('Contraseña de administrador actualizada y sincronizada en la nube.', 'success');
+      } catch (err) {
+        showToast(`No se pudo guardar la contraseña: ${err.message}`, 'error');
       }
     };
 
